@@ -12,7 +12,7 @@ Nobody holds the money. The pot moves only when a majority of members approve an
 **[Open the app](https://app.rosca.exprmnts.fun)** · [The site](https://rosca.exprmnts.fun) · [Who can move the pot?](https://rosca.exprmnts.fun/security) · [Every claim on chain](https://rosca.exprmnts.fun/proof) · [One-minute check for judges](AGENTS.md)
 
 [![Built on QoreChain](https://build.qorechain.io/badge/rosca.svg)](https://build.qorechain.io/p/rosca)
-[![QoreChain testnet](https://img.shields.io/badge/QoreChain-testnet%20%28qorechain--diana%29-1f6feb)](https://explore.qore.network/address/FACTORY_V5_ADDRESS)
+[![QoreChain testnet](https://img.shields.io/badge/QoreChain-testnet%20%28qorechain--diana%29-1f6feb)](https://explore.qore.network/address/0x929d302aeb86d12a87fde490b8658066e69f7448)
 [![Foundry: 98 tests + 5 with real ML-DSA-87](https://img.shields.io/badge/Foundry-98%20tests%20%2B%205%20real%20ML--DSA--87-orange)](test/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -51,7 +51,7 @@ Built during QoreChain's *Build Before Q-Day* developer fest, category **Post-Qu
 |---|---|
 | The app (Live and Demo modes, installable) | [app.rosca.exprmnts.fun](https://app.rosca.exprmnts.fun) |
 | The site: how it works, the live circle, security, proof | [rosca.exprmnts.fun](https://rosca.exprmnts.fun) ([how](https://rosca.exprmnts.fun/how) · [live](https://rosca.exprmnts.fun/live) · [security](https://rosca.exprmnts.fun/security) · [proof](https://rosca.exprmnts.fun/proof)) |
-| `RoscaFactory` v5, where new circles open (hybrid release, pinned keys, fail-closed PQC checks) | [`FACTORY_V5_ADDRESS`](https://explore.qore.network/address/FACTORY_V5_ADDRESS), deployed in [`FACTORY_V5_TX`](https://rosca.exprmnts.fun/tx/FACTORY_V5_TX) |
+| `RoscaFactory` v5, where new circles open (hybrid release, pinned keys, fail-closed PQC checks) | [`0x929d302aeb86d12a87fde490b8658066e69f7448`](https://explore.qore.network/address/0x929d302aeb86d12a87fde490b8658066e69f7448), deployed in [`0xd13635cc536030c770baced8ad3c536713efd1bf240d919e3de57066db241f0c`](https://rosca.exprmnts.fun/tx/0xd13635cc536030c770baced8ad3c536713efd1bf240d919e3de57066db241f0c) |
 | `RoscaFactory` v4, v3, v2, v1 (retired; their circles still play, see [why each was retired](deployments/testnet.json)) | [`0x36f0e019…f02817`](https://explore.qore.network/address/0x36f0e01992b585df9f3752bca56a07dfcdf02817) (v4, [deploy tx](https://rosca.exprmnts.fun/tx/0xf2bf71c2079e3777c59d6bb4982b6971f850dd78561b528c2080329d8d6e7ab3)), [`0x8197d7a6…ccbd2f`](https://explore.qore.network/address/0x8197d7a6345b0b087976e5412629514719ccbd2f), [`0x29053772…afef`](https://explore.qore.network/address/0x29053772f08c30c682e0fbb5db3a3d86ac84afef), [`0x366d6a02…7d39`](https://explore.qore.network/address/0x366d6a029d94a98ba4d93e2eb4dbf07720387d39) |
 | fUSD, the fest's test dollar | [`0x97143B771D34ddb9130b807b135Ae675A5a963CA`](https://explore.qore.network/address/0x97143B771D34ddb9130b807b135Ae675A5a963CA) |
 | A real ML-DSA-87 payout, checked by `pqcVerify` | [`release` `0x68d8f0fb…`](https://rosca.exprmnts.fun/tx/0x68d8f0fbc11f8d18fe5001558b7eebe158c8e9d46db8f6b063087e83b0cadbea) |

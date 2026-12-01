@@ -41,7 +41,7 @@ bid and payout signature is checked against the pin and then with `pqcVerify`
 ## 3. The factory and a finished circle
 
 ```bash
-cast call FACTORY_V5_ADDRESS "circleCount()(uint256)" --rpc-url $RPC                         # factory v5: circles opened
+cast call 0x929d302aeb86d12a87fde490b8658066e69f7448 "circleCount()(uint256)" --rpc-url $RPC                         # factory v5: circles opened
 cast call 0x36f0e01992b585df9f3752bca56a07dfcdf02817 "circleCount()(uint256)" --rpc-url $RPC   # factory v4 (retired)
 cast call 0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc "phase()(uint8)" --rpc-url $RPC          # keeper circle #40 → 2 (Completed)
 ```
