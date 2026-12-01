@@ -102,6 +102,7 @@ architecture). The owner reviewed results rather than every line of code, which 
 | 23 Nov | A member could skip shares, pay one round and still take that pot; bids needed only the classical key | two fresh review agents acting as judges | factory v4: signed bids, paid-every-round rule, six new tests |
 | 23 Nov | "A leaked classical key moves nothing" was too strong: member windows also allowed fUSD, so the classical key could have moved a payout once it landed | the same review | circle-only windows, a one-transaction window for the fUSD approval, and a keeper attack after every payout that the chain refuses |
 | 23 Nov | The tests proved the contract only against a mock of `pqcVerify` | the same review | real ML-DSA-87 vectors against the live precompile |
+| 1 Dec | "Fund from QoreX" sent its two coins unsorted, which the chain refuses as `invalid coins`; built on 23 Nov but never run end to end because the QoreX wallet was locked | the first live run in the team's QoreX wallet (tx code 10) | sort the coin list by denom; the retry passed ([tx](https://rosca.exprmnts.fun/tx/F753308669D35A0B10AF0E89397C2D1A74F9D6D931F5629F6B4E8C232E888EB8)) |
 
 ## 6. Things that did not work, left in on purpose
 
