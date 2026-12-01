@@ -24,13 +24,10 @@ library PqcGate {
     /// @dev Prefix of the canary message (see `requireSignature`).
     bytes32 internal constant CANARY_TAG = keccak256("ROSCA-PQC-CANARY-V1");
 
-    error NoPqcKey(address account);
-    error NotMlDsa87(address account, uint8 algorithmId);
-    error PossessionNotProven(address account);
     error BadSignatureLength(uint256 length);
     error BadPqcSignature(address account);
-    /// @notice The account's registered ML-DSA-87 key is not the key the circle pinned for it.
-    error KeyChanged(address account);
+    /// @notice The public key given is not the ML-DSA-87 key the circle pinned for the account.
+    error NotPinnedKey(address account);
     /// @notice A precompile did not answer (missing, or returned no or short data).
     error PqcUnavailable(address precompile);
     /// @notice A precompile answered something no correct verifier answers.
@@ -65,16 +62,6 @@ library PqcGate {
 
     // ---------------------------------------------------------------- keys
 
-    /// @notice The account's registered ML-DSA-87 public key. Reverts unless the key is registered,
-    /// is ML-DSA-87, has the ML-DSA-87 length and was registered with a proof of possession.
-    function registeredKey(address account) internal view returns (bytes memory pubkey) {
-        (bool registered, uint8 algorithmId, bytes memory key, bool possessionProven) = keyStatus(account);
-        if (!registered || key.length != PUBKEY_LENGTH) revert NoPqcKey(account);
-        if (algorithmId != ML_DSA_87) revert NotMlDsa87(account, algorithmId);
-        if (!possessionProven) revert PossessionNotProven(account);
-        return key;
-    }
-
     /// @notice keccak256 of the account's usable ML-DSA-87 key (registered, ML-DSA-87, right length,
     /// possession proven), or zero if it has none.
     function usableKeyHash(address account) internal view returns (bytes32) {
@@ -101,16 +88,19 @@ library PqcGate {
     }
 
     /// @notice Reverts unless `signature` is `account`'s ML-DSA-87 signature over `message`, made with the
-    /// key whose hash the circle pinned for that account (`pinnedKeyHash`).
-    /// @dev A stolen classical key could register a fresh post-quantum key for the account; the pin makes
-    /// that worthless, because the circle only accepts the key the member joined with.
-    function requireSignedBy(address account, bytes32 pinnedKeyHash, bytes memory message, bytes calldata signature)
-        internal
-        view
-    {
-        if (signature.length != SIGNATURE_LENGTH) revert BadSignatureLength(signature.length);
-        bytes memory pubkey = registeredKey(account);
-        if (keccak256(pubkey) != pinnedKeyHash) revert KeyChanged(account);
+    /// key the circle pinned for that account. The caller passes the public key itself; the circle stores only
+    /// its hash (`pinnedKeyHash`), so a key that is not the pinned one is refused before any verifier call.
+    /// @dev After join, a circle never asks the key registry again. Registering a different post-quantum key
+    /// for the account (for example with a stolen classical key) therefore changes nothing for the circle:
+    /// it can neither sign for the member nor stop the member from signing.
+    function requireSignedBy(
+        address account,
+        bytes32 pinnedKeyHash,
+        bytes calldata pubkey,
+        bytes memory message,
+        bytes calldata signature
+    ) internal view {
+        if (keccak256(pubkey) != pinnedKeyHash) revert NotPinnedKey(account);
         requireSignature(account, pubkey, message, signature);
     }
 }
