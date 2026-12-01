@@ -72,11 +72,146 @@
       "address": "0x1f0031E2825E554683e64cce5F0C213fc006850d",
       "name": "Office kuri #13",
       "tx": "0x1d7937c9f2fbe3e430bbffabf6d60b9af135057d7295c3fe509257cebf6a8447"
+    },
+    {
+      "address": "0xc3a581d86e1edE9747B91e11D59230B97496227D",
+      "name": "Family chit #14",
+      "tx": "0xc81ec615d5b882e09cd7683f5842cf915b4a5feb94159988938e425c4317d40c"
+    },
+    {
+      "address": "0x79DF06fD7B27894B6e48cbc8afFeCC57f23BE844",
+      "name": "Friends kameti #15",
+      "tx": "0x145fca43f9e39b64217f0f9a926a787a887add0e252be83dcb2b7b3a5c139475"
+    },
+    {
+      "address": "0x87e6BF1a06b5826468a5FCcd98d2368440e47240",
+      "name": "Office kuri #16",
+      "tx": "0xbd63163dd75b4f8be9c1817a3db1a9601d4eb98710453511b1077b12909d87e8"
+    },
+    {
+      "address": "0xD40EDb3Cb2161B03280fB792af2D161fEf4C6198",
+      "name": "Family chit #17",
+      "tx": "0xf5697e0e9b5cc6f04c0d01fc2430bec57e87c353c718fda808c5117ae2e8cd34"
+    },
+    {
+      "address": "0xC926A3A5932b5919aBC2c8846C811cf21992E79a",
+      "name": "Friends kameti #18",
+      "tx": "0xf7b64d0277a2fc91b5a7e429bbe034f9a8ee37511b32fa360234dedb0d116988"
+    },
+    {
+      "address": "0xd33ab277E7DFCD546434c3fdeEB01841a8982a9e",
+      "name": "Office kuri #19",
+      "tx": "0x51e2b6bd9c2cdae304b3385131783a0bc43f87fcca0d5990fbf2dbce60e109b5"
+    },
+    {
+      "address": "0x63843d4a148B5a268aCb15f48941ae6dF0425dfc",
+      "name": "Family chit #20",
+      "tx": "0xcbbb896408fcdce62ab26a4fcd5ca2d4935e0b78d2ae828ae4bebb614140156d"
+    },
+    {
+      "address": "0x62E9aC92a82770Bc48822D8D2B0a7d4206fc21c0",
+      "name": "Friends kameti #21",
+      "tx": "0x9a01c034134470f3f98451607f40f54387e6b8471be1e234c738d68d011aa379"
+    },
+    {
+      "address": "0x10387c35758Fd975eef51b5720B403D36DbCe84D",
+      "name": "Office kuri #22",
+      "tx": "0xb5669dd2786d2c3ba8e9274de1df799cd303a899b783550126be0b706175ead9"
+    },
+    {
+      "address": "0x69B61A98151d496dc36FbBdA380A67Fa85517963",
+      "name": "Family chit #23",
+      "tx": "0x0fac5d2ee836e2833c45b6b3e62edcd2192521fd47b1446297e55f7155450402"
+    },
+    {
+      "address": "0xC676D4e5ED6423aC81486Fe205E30e845F4b31Ee",
+      "name": "Friends kameti #24",
+      "tx": "0x14cbbc23e213fdd80496d06c4202f91983566b7eaf7de00f5cc02e475938123b"
+    },
+    {
+      "address": "0x8b79177437A59FCCAC3096665F2f4ECa4C63a8f4",
+      "name": "Office kuri #25",
+      "tx": "0xb89faa3e11143da828f684212b470b21e4f922305357ec35b69e81a9ea6ce5e1"
+    },
+    {
+      "address": "0x64E8D673F8495b405740F918E13ca2C47D507835",
+      "name": "Family chit #26",
+      "tx": "0x148c5ffeb75934faf9e1096e90b457b7b8843a0539a2a3e0ea9afb49528c11d7"
+    },
+    {
+      "address": "0xf43E069EB330B6687eC7a6154f123CA5787080B3",
+      "name": "Friends kameti #27",
+      "tx": "0xeec6d0a253de3dc808348b1b697064fd36dd10a27864fe2f864b2aa1d4821d2d"
+    },
+    {
+      "address": "0x91Ed02BBc40C1D0B0c333cFc1a546FA4eA4F272C",
+      "name": "Office kuri #28",
+      "tx": "0x162b959ff49f958f6a996f08c6535cdc09f4b7ec7b869ddf5339e3c6376d6090"
+    },
+    {
+      "address": "0x21Fd7BF7D42D6EfaFCF9195C0d842218f7c98C38",
+      "name": "Family chit #29",
+      "tx": "0xf8eac234bd178b827740dd12564c6f1503f2ed0f10e5780469f3f1bf086ec838"
+    },
+    {
+      "address": "0xAD2AcA1eb6dBA427CfA5128480c618F4b8A3D219",
+      "name": "Friends kameti #30",
+      "tx": "0x2498436cc44bb03327aa1f3a6507d55e6c9bd472b3089dcc9d79baf484d078e7"
+    },
+    {
+      "address": "0x6252BC7C2A05D06Ee9C871a7C9CEed2e411A24f6",
+      "name": "Office kuri #31",
+      "tx": "0x446b5f0c9401c7fd631b629922dc10c265c6e1fadf8efaa39248986111469bb2"
+    },
+    {
+      "address": "0x65eB755Dc7E90eA18301Ab5DA110534682E3b5e2",
+      "name": "Family chit #32",
+      "tx": "0x9671fef1af16fcfcc55b4b45f53e0a48620d775e73b6cb0a3730316e9f0373b4"
+    },
+    {
+      "address": "0x3810EdBf5BB973E8A4467708ADcbb2F396e31fD8",
+      "name": "Friends kameti #33",
+      "tx": "0x0b2e13147c376f86f630a9a50b8af5fc3816eb7701ed7364ba0e2d01e88bcb1c"
+    },
+    {
+      "address": "0xA0395eB7abf8B283b2E934086eBb5a223E316134",
+      "name": "Office kuri #34",
+      "tx": "0x9968b50d290213a6f0e8614143bba3073f43bf69df6eea7e02ff7e25e99a489c"
+    },
+    {
+      "address": "0x99E481D3B4214f737873BAA419e0E385E1cBD618",
+      "name": "Family chit #35",
+      "tx": "0x93dd902d37014b7f4b32be4ab30332b94c69914bef7e00ddb2eba032d38a8398"
+    },
+    {
+      "address": "0xD7fcf5daf13A7384eE6036f36dB50d0bF3B10A30",
+      "name": "Friends kameti #36",
+      "tx": "0xd94e8b0a4e1e1366939af8445942a67ec4779629119b92b34ce63458c3131f64"
+    },
+    {
+      "address": "0x02a29DB4cf8BEBA2115c0618E7F5CD1f2550146B",
+      "name": "Office kuri #37",
+      "tx": "0xbed677c0033c28a15eb7cd2f52f80a01f6471ca35e93c03b13fcbd8087ddefba"
+    },
+    {
+      "address": "0x51214C2375F0183fdF331A9F5a237B176200FfE6",
+      "name": "Family chit #38",
+      "tx": "0x7de417374e315f0b9bbfd34fdc95d037ac89d9b356498a0e6973e0c9ebf95f62"
+    },
+    {
+      "address": "0x880b2Aab52732eA8DCa628FEF8147258A8E285d3",
+      "name": "Friends kameti #39",
+      "tx": "0xaab512484af72d7f5a6124a43b488645edd70de7d7a4816d2117c01632716851"
+    },
+    {
+      "address": "0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc",
+      "name": "Office kuri #40",
+      "tx": "0xfb0e524375c10c003a9d062a546814f4020f26e9d107fa4e6ecce74d452015e1"
     }
   ],
   "live": {
-    "address": "0x1f0031E2825E554683e64cce5F0C213fc006850d",
-    "count": 13
+    "address": "0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc",
+    "count": 40
   },
   "attacks": [
     {
@@ -206,6 +341,789 @@
       "status": "refused",
       "at": "2026-11-23T00:15:46.440Z",
       "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor192vyu5t8walfqu665quhstkphslj394703mz4m has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xc3a581d86e1edE9747B91e11D59230B97496227D",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0xBDB0d382D568CF7D74E48A94b40A165139D348a6",
+      "tx": "0x4212a00fa9cd9e51c3660205728f1660149bfbd5be6d2c148ffff1ff1e2c797c",
+      "status": "reverted",
+      "at": "2026-11-23T07:05:10.246Z"
+    },
+    {
+      "circle": "0xc3a581d86e1edE9747B91e11D59230B97496227D",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xfd42d51fb0F9759e2978A9743B3f974fd2680b6e",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T07:05:15.025Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xc3a581d86e1edE9747B91e11D59230B97496227D",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xfd42d51fb0F9759e2978A9743B3f974fd2680b6e",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T07:05:16.905Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x79DF06fD7B27894B6e48cbc8afFeCC57f23BE844",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0xA9008eed4Ebc4Aa634CFaa021ec5Bf9580caFd96",
+      "tx": "0xd56cdefe47b48888c3eae285f962bda5af86ce6cf9fd1677b6c9a02c92fb0226",
+      "status": "reverted",
+      "at": "2026-11-23T12:16:34.131Z"
+    },
+    {
+      "circle": "0x79DF06fD7B27894B6e48cbc8afFeCC57f23BE844",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xf1Dd41dEC2DeF2853EDC271e4251c1907c7D4180",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T12:16:38.833Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x79DF06fD7B27894B6e48cbc8afFeCC57f23BE844",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xf1Dd41dEC2DeF2853EDC271e4251c1907c7D4180",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T12:16:39.820Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x87e6BF1a06b5826468a5FCcd98d2368440e47240",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0xB6FF065c6e7a78256558B2F66a9ab19eF3AA0EFd",
+      "tx": "0x318c86e71635e0bfdd529af7d7aa8b275dd43382921ca08a9f06485c06d05405",
+      "status": "reverted",
+      "at": "2026-11-23T17:27:09.949Z"
+    },
+    {
+      "circle": "0x87e6BF1a06b5826468a5FCcd98d2368440e47240",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x8153D70a41ea07D1b50c2081fcD32017d3FCd867",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T17:27:18.885Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x87e6BF1a06b5826468a5FCcd98d2368440e47240",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x8153D70a41ea07D1b50c2081fcD32017d3FCd867",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T17:27:20.504Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xD40EDb3Cb2161B03280fB792af2D161fEf4C6198",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x7F06f4932d759E49a63B4Ab0067b1DE4071B1382",
+      "tx": "0x0f101467475f82945e8c86262352b5eb5c59f528a9ea5ad618fe8053fa6d47f0",
+      "status": "reverted",
+      "at": "2026-11-23T22:39:36.629Z"
+    },
+    {
+      "circle": "0xD40EDb3Cb2161B03280fB792af2D161fEf4C6198",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x81554Ff8802C323EaC9D597aD64B82384657C403",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T22:39:40.276Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xD40EDb3Cb2161B03280fB792af2D161fEf4C6198",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x81554Ff8802C323EaC9D597aD64B82384657C403",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-23T22:39:41.285Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xC926A3A5932b5919aBC2c8846C811cf21992E79a",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x4AF3396D6E2CaC65aAd56EF847593D878aC8bC1F",
+      "tx": "0xfad13f1598be7a40d166bd98cac0e740a3afcd18670d019f4e4a2e517f1e5fb2",
+      "status": "reverted",
+      "at": "2026-11-24T03:49:16.723Z"
+    },
+    {
+      "circle": "0xC926A3A5932b5919aBC2c8846C811cf21992E79a",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x640362A77D45fcaa59c9725f9Cbfaa6B3a288E21",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T03:49:21.557Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor192vyu5t8walfqu665quhstkphslj394703mz4m does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xC926A3A5932b5919aBC2c8846C811cf21992E79a",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x640362A77D45fcaa59c9725f9Cbfaa6B3a288E21",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T03:49:22.683Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor192vyu5t8walfqu665quhstkphslj394703mz4m has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xd33ab277E7DFCD546434c3fdeEB01841a8982a9e",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0xacA509860759C72e18802a7bc777A48E5cb7Ef86",
+      "tx": "0x314a37b96a183545a4fa7cce6d11ae393683d8b19cc6979a1d780a420c0e51a7",
+      "status": "reverted",
+      "at": "2026-11-24T08:58:16.862Z"
+    },
+    {
+      "circle": "0xd33ab277E7DFCD546434c3fdeEB01841a8982a9e",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x0aF334fb2EB0C4Aeed5e7A185BC95fAb38F539Ff",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T08:58:21.697Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xd33ab277E7DFCD546434c3fdeEB01841a8982a9e",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x0aF334fb2EB0C4Aeed5e7A185BC95fAb38F539Ff",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T08:58:24.932Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x63843d4a148B5a268aCb15f48941ae6dF0425dfc",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0xc6f67870AAE841E3B8572d76666ce9f602400F80",
+      "tx": "0x235ffae3782d3798727a55f434113ca0acd04898147a093db9f15b66fe95285d",
+      "status": "reverted",
+      "at": "2026-11-24T14:06:57.128Z"
+    },
+    {
+      "circle": "0x63843d4a148B5a268aCb15f48941ae6dF0425dfc",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x20BBF7983301e0428C5e12818650341C1CCF2d8f",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T14:07:02.070Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x63843d4a148B5a268aCb15f48941ae6dF0425dfc",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x20BBF7983301e0428C5e12818650341C1CCF2d8f",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T14:07:03.698Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x62E9aC92a82770Bc48822D8D2B0a7d4206fc21c0",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x86Ad0F9608CfB437932421c0F843B47b42eBA946",
+      "tx": "0x8ea7c586bc1719dbdfdeff2d7815fc470444fc804995494932ce66f0ac6866c1",
+      "status": "reverted",
+      "at": "2026-11-24T19:17:25.412Z"
+    },
+    {
+      "circle": "0x62E9aC92a82770Bc48822D8D2B0a7d4206fc21c0",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x1733A4Dd161F408F5655F61A36e040D9dCD0238B",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T19:17:29.529Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x62E9aC92a82770Bc48822D8D2B0a7d4206fc21c0",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x1733A4Dd161F408F5655F61A36e040D9dCD0238B",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-24T19:17:30.651Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x10387c35758Fd975eef51b5720B403D36DbCe84D",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0xC1f60B86dccbA32C6AC2a1EA8AE014100ae54ded",
+      "tx": "0x34df6ef2121843b34122c466092d8338b1905c34547a21252cb4fc0c1f15d248",
+      "status": "reverted",
+      "at": "2026-11-25T00:26:10.712Z"
+    },
+    {
+      "circle": "0x10387c35758Fd975eef51b5720B403D36DbCe84D",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x6b4C7689927195Cc92d80691b0B2A8eE38c8e04a",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T00:26:14.712Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor192vyu5t8walfqu665quhstkphslj394703mz4m does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x10387c35758Fd975eef51b5720B403D36DbCe84D",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x6b4C7689927195Cc92d80691b0B2A8eE38c8e04a",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T00:26:16.147Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor192vyu5t8walfqu665quhstkphslj394703mz4m has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x69B61A98151d496dc36FbBdA380A67Fa85517963",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0xdfdF53B074de67b13694F99815682708978b164E",
+      "tx": "0x08119b09ade812d56f45406f7e5eaa828c14206fe9bebd5b89fa17c74d9e4ca0",
+      "status": "reverted",
+      "at": "2026-11-25T08:33:57.138Z"
+    },
+    {
+      "circle": "0x69B61A98151d496dc36FbBdA380A67Fa85517963",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x755280a4A882232D806E79c31F9f782301923D03",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T08:34:02.012Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x69B61A98151d496dc36FbBdA380A67Fa85517963",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x755280a4A882232D806E79c31F9f782301923D03",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T08:34:03.758Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xC676D4e5ED6423aC81486Fe205E30e845F4b31Ee",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x08cFdFD2E98F5B911663413b02F0aF5DBE3E1bea",
+      "tx": "0xac24dda8cca5ac16239313324d80af2d512e1b7406b4151aed2abea63e0f5b7c",
+      "status": "reverted",
+      "at": "2026-11-25T13:42:49.478Z"
+    },
+    {
+      "circle": "0xC676D4e5ED6423aC81486Fe205E30e845F4b31Ee",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x9b6407D627e047B0caa8f941c3308BE34e994Dc0",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T13:42:54.694Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xC676D4e5ED6423aC81486Fe205E30e845F4b31Ee",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x9b6407D627e047B0caa8f941c3308BE34e994Dc0",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T13:42:56.408Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x8b79177437A59FCCAC3096665F2f4ECa4C63a8f4",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x5963d0Eb1EEA1b9BBC25169277D7019C27Bc9472",
+      "tx": "0xb61c0db73a9aa93f228efb4825a79c79d6d17bb0266dfa3b97a86c9705230dd7",
+      "status": "reverted",
+      "at": "2026-11-25T18:51:48.905Z"
+    },
+    {
+      "circle": "0x8b79177437A59FCCAC3096665F2f4ECa4C63a8f4",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xF3c87b4478F30cE80a5c32A3B1faAd0a8A1F027F",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T18:51:53.776Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor192vyu5t8walfqu665quhstkphslj394703mz4m does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x8b79177437A59FCCAC3096665F2f4ECa4C63a8f4",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xF3c87b4478F30cE80a5c32A3B1faAd0a8A1F027F",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-25T18:51:55.350Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor192vyu5t8walfqu665quhstkphslj394703mz4m has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x64E8D673F8495b405740F918E13ca2C47D507835",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x3D3D1D545D8Cbcc7C7e21BEBDC08db26da6723D4",
+      "tx": "0xcc03aa7a9edb50274c098ba15f3ad1cceadacfe47477c023b8fd4f5ad666e6b5",
+      "status": "reverted",
+      "at": "2026-11-26T01:03:52.129Z"
+    },
+    {
+      "circle": "0x64E8D673F8495b405740F918E13ca2C47D507835",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xF57652457c665Ef650AB78b2635C7CEFFE0D8a8D",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T01:03:57.238Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor192vyu5t8walfqu665quhstkphslj394703mz4m does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x64E8D673F8495b405740F918E13ca2C47D507835",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xF57652457c665Ef650AB78b2635C7CEFFE0D8a8D",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T01:03:58.825Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor192vyu5t8walfqu665quhstkphslj394703mz4m has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xf43E069EB330B6687eC7a6154f123CA5787080B3",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x742a2d4Ac748c145AEac2d4cF0B9FD7B80D9114a",
+      "tx": "0xc38e72699c01444b28b2d2621c2a4d4287c02a0a94b075010d7af71463b94911",
+      "status": "reverted",
+      "at": "2026-11-26T06:13:44.975Z"
+    },
+    {
+      "circle": "0xf43E069EB330B6687eC7a6154f123CA5787080B3",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xC54297000340A9afF791F52BbebA356BE48c2eBF",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T06:13:50.012Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xf43E069EB330B6687eC7a6154f123CA5787080B3",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xC54297000340A9afF791F52BbebA356BE48c2eBF",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T06:13:51.692Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x91Ed02BBc40C1D0B0c333cFc1a546FA4eA4F272C",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x5A900bd309a28C47C388E7A38Fe3427003fda203",
+      "tx": "0xe93db8af29e600235f4f6bc6a8f22ce2f22005b9ebce657f256fe57aa14386e0",
+      "status": "reverted",
+      "at": "2026-11-26T11:23:12.802Z"
+    },
+    {
+      "circle": "0x91Ed02BBc40C1D0B0c333cFc1a546FA4eA4F272C",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x4981c4b3C585d3bD3EE4EeBAc1FfF001F3faCBFF",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T11:23:18.014Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x91Ed02BBc40C1D0B0c333cFc1a546FA4eA4F272C",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x4981c4b3C585d3bD3EE4EeBAc1FfF001F3faCBFF",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T11:23:19.739Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x21Fd7BF7D42D6EfaFCF9195C0d842218f7c98C38",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x2F60F79F547E1c597084802A2f7dEb7739C53501",
+      "tx": "0xea57cb88c2c939a1794a876eaa536824c5bc245998973a0d440bea88acd61f14",
+      "status": "reverted",
+      "at": "2026-11-26T16:32:47.987Z"
+    },
+    {
+      "circle": "0x21Fd7BF7D42D6EfaFCF9195C0d842218f7c98C38",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x1211AB695c4Dfe5598Ee88958Def970ED907455e",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T16:32:52.966Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x21Fd7BF7D42D6EfaFCF9195C0d842218f7c98C38",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x1211AB695c4Dfe5598Ee88958Def970ED907455e",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T16:32:54.633Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xAD2AcA1eb6dBA427CfA5128480c618F4b8A3D219",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0xD52400263DE63e88A733a60f81145939294E856a",
+      "tx": "0x37bda1c320bb558e13eca8614b1fec042c4e52af56d030ea32b57a6f46778058",
+      "status": "reverted",
+      "at": "2026-11-26T21:42:38.038Z"
+    },
+    {
+      "circle": "0xAD2AcA1eb6dBA427CfA5128480c618F4b8A3D219",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x213fFc3F3722c849E831669655EE23B23638dC09",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T21:42:43.359Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xAD2AcA1eb6dBA427CfA5128480c618F4b8A3D219",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x213fFc3F3722c849E831669655EE23B23638dC09",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-26T21:42:44.956Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x6252BC7C2A05D06Ee9C871a7C9CEed2e411A24f6",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x92e7007e7110EeAeE72325AaE26C0Ee19660C492",
+      "tx": "0x92bea86a9bd4d8557a86af3bcaf05f8e7f1e2b70be5bcb390fc9ebc755ad7d6a",
+      "status": "reverted",
+      "at": "2026-11-27T08:33:58.157Z"
+    },
+    {
+      "circle": "0x6252BC7C2A05D06Ee9C871a7C9CEed2e411A24f6",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xb1223c9440833Fdb6969de65541b309c690D4FBf",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T08:34:02.805Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x6252BC7C2A05D06Ee9C871a7C9CEed2e411A24f6",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xb1223c9440833Fdb6969de65541b309c690D4FBf",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T08:34:04.301Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x65eB755Dc7E90eA18301Ab5DA110534682E3b5e2",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x16C433FE037f65B02CdFfD3947b6B1009B4f71ea",
+      "tx": "0xd491f3adc7e0cff1f3283f7b4280ae0cc44c114ee4a0c81054ce0ed25d2ab3fc",
+      "status": "reverted",
+      "at": "2026-11-27T13:44:18.441Z"
+    },
+    {
+      "circle": "0x65eB755Dc7E90eA18301Ab5DA110534682E3b5e2",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x7798867eD992dBd0A35dE8df45A984ECd0F72F85",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T13:44:23.396Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x65eB755Dc7E90eA18301Ab5DA110534682E3b5e2",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x7798867eD992dBd0A35dE8df45A984ECd0F72F85",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T13:44:25.058Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x3810EdBf5BB973E8A4467708ADcbb2F396e31fD8",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x8D46cA23169cBA582CcB80597074BE0b0C5aF05f",
+      "tx": "0x665a2a95abaf2e2dc4b557699ea8768241ead363c746a92065878ae8665ba6f8",
+      "status": "reverted",
+      "at": "2026-11-27T18:53:37.804Z"
+    },
+    {
+      "circle": "0x3810EdBf5BB973E8A4467708ADcbb2F396e31fD8",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x74ba9C37bD4eCE5A518aa28970E480Ca2aD63b29",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T18:53:41.835Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x3810EdBf5BB973E8A4467708ADcbb2F396e31fD8",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x74ba9C37bD4eCE5A518aa28970E480Ca2aD63b29",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-27T18:53:42.783Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xA0395eB7abf8B283b2E934086eBb5a223E316134",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x02C2a95067928614408e5aF8B6c76173807bDCF5",
+      "tx": "0x9e4f227f7019d345eb326d73959afe9866fccb5186118aaa98794f62c196c785",
+      "status": "reverted",
+      "at": "2026-11-28T00:03:25.933Z"
+    },
+    {
+      "circle": "0xA0395eB7abf8B283b2E934086eBb5a223E316134",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x2adD02f2A3a446B1958f0eeae0DdB724F0590036",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T00:03:29.978Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xA0395eB7abf8B283b2E934086eBb5a223E316134",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x2adD02f2A3a446B1958f0eeae0DdB724F0590036",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T00:03:31.452Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x99E481D3B4214f737873BAA419e0E385E1cBD618",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x4AFb7c0b9883f4EcDFc2D315BCCF7508D5d1922B",
+      "tx": "0x77873ec2d14ef00d83532eac9485ec1c10a95a776a96a657a82bef91015db682",
+      "status": "reverted",
+      "at": "2026-11-28T05:14:57.946Z"
+    },
+    {
+      "circle": "0x99E481D3B4214f737873BAA419e0E385E1cBD618",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xbfF29A410D99F39d158fd4Bc1ea333Ff53a96493",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T05:15:02.695Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x99E481D3B4214f737873BAA419e0E385E1cBD618",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xbfF29A410D99F39d158fd4Bc1ea333Ff53a96493",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T05:15:04.791Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0xD7fcf5daf13A7384eE6036f36dB50d0bF3B10A30",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x8A7B8fcc375fC0999FBCBB61815F0CC46E4bBe1e",
+      "tx": "0xbe77051b4db880a6a4d4d51e0e95f351e20344b4f2e000b664227faa81158c23",
+      "status": "reverted",
+      "at": "2026-11-28T10:24:32.533Z"
+    },
+    {
+      "circle": "0xD7fcf5daf13A7384eE6036f36dB50d0bF3B10A30",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xF21E6395779EC3130185D0a8320d7F0a56B60a44",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T10:24:37.607Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0xD7fcf5daf13A7384eE6036f36dB50d0bF3B10A30",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xF21E6395779EC3130185D0a8320d7F0a56B60a44",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T10:24:39.269Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x02a29DB4cf8BEBA2115c0618E7F5CD1f2550146B",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0x769FFcaa12c3a3b1f636A6F0FA0F2329A3A1B6e3",
+      "tx": "0x7804cab564f408efeef0728d988558889b3121ca6512059ed8239311a485cd81",
+      "status": "reverted",
+      "at": "2026-11-28T15:33:41.657Z"
+    },
+    {
+      "circle": "0x02a29DB4cf8BEBA2115c0618E7F5CD1f2550146B",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x5588097727f3E2205E7bF81Ff3FCF5E8011038Df",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T15:33:47.014Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x02a29DB4cf8BEBA2115c0618E7F5CD1f2550146B",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x5588097727f3E2205E7bF81Ff3FCF5E8011038Df",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T15:33:48.706Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x51214C2375F0183fdF331A9F5a237B176200FfE6",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x874029DB9239E0bC9380d76fEeb451c62A5CD6AA",
+      "tx": "0x25b1ac1a6828ce3b7b161b000c878adf98d9abb6b2f9f23d98dd29b384aaf234",
+      "status": "reverted",
+      "at": "2026-11-28T20:43:38.673Z"
+    },
+    {
+      "circle": "0x51214C2375F0183fdF331A9F5a237B176200FfE6",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x664A18aC2FF406490129b557a602c30Ba2FD879b",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T20:43:43.684Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x51214C2375F0183fdF331A9F5a237B176200FfE6",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x664A18aC2FF406490129b557a602c30Ba2FD879b",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-28T20:43:44.834Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x880b2Aab52732eA8DCa628FEF8147258A8E285d3",
+      "round": 2,
+      "kind": "forged",
+      "thief": "0xc0293176bfc2F38BAb1199d4901f4091a5049E03",
+      "tx": "0xacd624696f84849d88eefcd612fd0be0fe80bcda07bfdee1607607651e64eeed",
+      "status": "reverted",
+      "at": "2026-11-29T01:53:16.203Z"
+    },
+    {
+      "circle": "0x880b2Aab52732eA8DCa628FEF8147258A8E285d3",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0xC323A34882e6a964e59a7f29aD4F650891C1dB46",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-29T01:53:21.273Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x880b2Aab52732eA8DCa628FEF8147258A8E285d3",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0xC323A34882e6a964e59a7f29aD4F650891C1dB46",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-29T01:53:22.959Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1gg8rzmsm6898j9v89ntnqa3r4l9eq8mnlc8vx2 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x336574B0f13eff9a131A6E56d6B8fEBEd516b2f1",
+      "tx": "0xee907df90be93f5a8875ab7346de030137e682dbfff326bb7f120531b6c7da15",
+      "status": "reverted",
+      "at": "2026-11-29T07:03:17.881Z"
+    },
+    {
+      "circle": "0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x2AaaB52C45Ee19C75cA218DD175bE28D4808c6F6",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-29T07:03:23.048Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x4405e3CC317325Efc70EA9AfDeE77D2Bb9b7EfFc",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x2AaaB52C45Ee19C75cA218DD175bE28D4808c6F6",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-11-29T07:03:24.729Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1x5dahtmw7aa6vt5mgzeumlzgud7j0d8qnl4wr0 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
     }
   ],
   "olderFactories": [
