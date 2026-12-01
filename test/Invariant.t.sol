@@ -40,7 +40,7 @@ contract CircleHandler is Test {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = verifier.mockSign(keyOf(m), circle.bidMessage(r, m, discount, deadline));
         vm.prank(m);
-        circle.bid(discount, deadline, sig);
+        circle.bid(discount, deadline, keyOf(m), sig);
     }
 
     function advance(uint256 secs) external {
@@ -70,7 +70,7 @@ contract CircleHandler is Test {
         bytes memory message = circle.payoutMessage(r, rd.winner, deadline);
         bytes memory sig = verifier.mockSign(keyOf(rd.winner), message);
         vm.prank(rd.winner);
-        circle.release(rd.winner, deadline, sig);
+        circle.release(rd.winner, deadline, keyOf(rd.winner), sig);
     }
 
     function keyOf(address a) internal pure returns (bytes memory pk) {
@@ -107,7 +107,7 @@ contract InvariantTest is RoscaBase {
 
     /// The pot always holds at least what it owes members as dividends and security.
     function invariant_potCoversWhatItOwes() public view {
-        assertGe(fusd.balanceOf(address(circle)), circle.totalClaimable() + circle.totalSecurity());
+        assertGe(fusd.balanceOf(address(circle)), circle.totalClaimable() + circle.totalSecurity() + circle.feesOwed());
     }
 
     /// No money appears or disappears: members, organiser and pot always add up to the start.

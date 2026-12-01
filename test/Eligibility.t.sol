@@ -34,7 +34,7 @@ contract EligibilityTest is RoscaBase {
         );
         vm.prank(victim);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, victim));
-        circle.bid(cap, deadline, forged);
+        circle.bid(cap, deadline, pubkeyOf(victim), forged);
         assertEq(circle.getRound(1).bestBidder, address(0), "no bid recorded");
     }
 
@@ -44,10 +44,10 @@ contract EligibilityTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(circle, people[1], 10e18);
         vm.prank(people[3]);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, people[3]));
-        circle.bid(10e18, dl, sig);
+        circle.bid(10e18, dl, pubkeyOf(people[3]), sig);
         vm.prank(people[1]);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, people[1]));
-        circle.bid(20e18, dl, sig);
+        circle.bid(20e18, dl, pubkeyOf(people[1]), sig);
     }
 
     function test_bid_expiredSignatureReverts() public {
@@ -56,7 +56,7 @@ contract EligibilityTest is RoscaBase {
         vm.warp(dl + 1); // an hour on: the signature has expired, bidding (a day) is still open
         vm.prank(people[1]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.Expired.selector, dl));
-        circle.bid(10e18, dl, sig);
+        circle.bid(10e18, dl, pubkeyOf(people[1]), sig);
     }
 
     /// Skipping a share and paying later does not make you eligible: you must pay every round.
@@ -75,7 +75,7 @@ contract EligibilityTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(circle, skipper, 10e18);
         vm.prank(skipper);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotEligible.selector, skipper));
-        circle.bid(10e18, dl, sig);
+        circle.bid(10e18, dl, pubkeyOf(skipper), sig);
     }
 
     /// With no bids, the pot goes to the earliest member who paid every round, never to a skipper.

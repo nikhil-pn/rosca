@@ -23,7 +23,7 @@ contract AuctionTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(circle, people[2], 50e18);
         vm.prank(people[2]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.BidNotHigher.selector, 50e18, 50e18));
-        circle.bid(50e18, dl, sig);
+        circle.bid(50e18, dl, pubkeyOf(people[2]), sig);
     }
 
     function test_bid_higherDiscountTakesTheLead() public {
@@ -38,7 +38,7 @@ contract AuctionTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(circle, people[1], cap + 1);
         vm.prank(people[1]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.DiscountTooHigh.selector, cap + 1, cap));
-        circle.bid(cap + 1, dl, sig);
+        circle.bid(cap + 1, dl, pubkeyOf(people[1]), sig);
     }
 
     function test_bid_needsPaymentFirst() public {
@@ -50,7 +50,7 @@ contract AuctionTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(fresh, people[0], 1e18);
         vm.prank(people[0]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotEligible.selector, people[0]));
-        fresh.bid(1e18, dl, sig);
+        fresh.bid(1e18, dl, pubkeyOf(people[0]), sig);
     }
 
     function test_bid_afterBiddingReverts() public {
@@ -58,7 +58,7 @@ contract AuctionTest is RoscaBase {
         endBidding();
         vm.prank(people[1]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.TooLate.selector, 1));
-        circle.bid(1e18, dl, sig);
+        circle.bid(1e18, dl, pubkeyOf(people[1]), sig);
     }
 
     function test_close_tooEarlyReverts() public {
@@ -108,6 +108,6 @@ contract AuctionTest is RoscaBase {
         (uint256 dl, bytes memory sig) = bidSig(circle, people[1], 10e18);
         vm.prank(people[1]);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotEligible.selector, people[1]));
-        circle.bid(10e18, dl, sig);
+        circle.bid(10e18, dl, pubkeyOf(people[1]), sig);
     }
 }

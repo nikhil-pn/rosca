@@ -78,7 +78,7 @@ contract RealMlDsa87Test is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signBid(realKey[bidder], bidder, discount, deadline);
         vm.prank(bidder);
-        circle.bid(discount, deadline, sig);
+        circle.bid(discount, deadline, realKey[bidder].pub, sig);
     }
 
     /// Everyone joined and paid round 1, people[1] bid with a real signature and won, a majority approved.
@@ -158,14 +158,14 @@ contract RealMlDsa87Test is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(realKey[bidder], 1, bidder, deadline);
         uint256 winnerBefore = fusd.balanceOf(bidder);
-        uint256 organiserBefore = fusd.balanceOf(organiser);
+        uint256 feesBefore = circle.feesOwed();
 
         vm.prank(bidder);
-        circle.release(bidder, deadline, sig);
+        circle.release(bidder, deadline, realKey[bidder].pub, sig);
 
         assertGt(payout, 0);
         assertEq(fusd.balanceOf(bidder) - winnerBefore, payout, "payout arrived");
-        assertEq(fusd.balanceOf(organiser) - organiserBefore, fee, "organiser fee");
+        assertEq(circle.feesOwed() - feesBefore, fee, "organiser fee credited");
         assertTrue(circle.getRound(1).released);
         assertEq(circle.currentRound(), 2, "next round started");
     }
@@ -180,22 +180,28 @@ contract RealMlDsa87Test is RoscaBase {
         bytes memory thiefSig = signPayout(thiefKey, 1, thief, deadline);
         bytes memory winnerSig = signPayout(realKey[winner], 1, winner, deadline);
 
-        // The thief sends as the winner but signs with their own real ML-DSA-87 key.
+        // The thief sends as the winner and names the winner's (public) pinned key, but signs with their own
+        // real ML-DSA-87 key.
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
-        circle.release(thief, deadline, thiefSig);
+        circle.release(thief, deadline, realKey[winner].pub, thiefSig);
+
+        // Naming the thief's own key instead is refused before the verifier is asked.
+        vm.prank(winner);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, winner));
+        circle.release(thief, deadline, thiefKey.pub, thiefSig);
 
         // The winner's real signature (to themselves) replayed to another recipient.
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
-        circle.release(thief, deadline, winnerSig);
+        circle.release(thief, deadline, realKey[winner].pub, winnerSig);
 
         assertEq(fusd.balanceOf(thief), 0);
         assertFalse(circle.getRound(1).released);
 
         // The signature still releases exactly what it signed.
         vm.prank(winner);
-        circle.release(winner, deadline, winnerSig);
+        circle.release(winner, deadline, realKey[winner].pub, winnerSig);
         assertTrue(circle.getRound(1).released);
     }
 
@@ -218,7 +224,7 @@ contract RealMlDsa87Test is RoscaBase {
         bytes memory canary = abi.encodePacked(PqcGate.CANARY_TAG, bidMsg);
         vm.expectCall(PQC_VERIFY, abi.encodeCall(IQorePQC.pqcVerify, (realKey[bidder].pub, bidSig, canary)), 1);
         vm.prank(bidder);
-        circle.bid(10e18, deadline, bidSig);
+        circle.bid(10e18, deadline, realKey[bidder].pub, bidSig);
         assertEq(circle.getRound(1).bestBidder, bidder);
     }
 
@@ -230,40 +236,39 @@ contract RealMlDsa87Test is RoscaBase {
         address m = people[1];
         Key memory oldKey = realKey[m];
         Key memory freshKey = newKey("binu-new-key");
-        keys.setKey(m, true, 1, freshKey.pub, true);
 
         uint256 discount = 20e18;
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory byNew = signBid(freshKey, m, discount, deadline);
         bytes memory byOld = signBid(oldKey, m, discount, deadline);
-        bytes memory rotationMsg = circle.keyRotationMessage(m, keccak256(freshKey.pub));
+        bytes memory rotationMsg = circle.keyRotationMessage(m, keccak256(freshKey.pub), deadline);
+        bytes memory rotationByOld = MlDsa87Ffi.sign(oldKey.secret, rotationMsg);
+        bytes memory rotationByNew = MlDsa87Ffi.sign(freshKey.secret, rotationMsg);
 
         // Before the rotation the pin is still the old key: the new key is refused outright.
         vm.prank(m);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.KeyChanged.selector, m));
-        circle.bid(discount, deadline, byNew);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, m));
+        circle.bid(discount, deadline, freshKey.pub, byNew);
 
-        // A rotation signed by the new key (all a thief with only the classical key could make) is refused.
-        bytes memory rotationByNew = MlDsa87Ffi.sign(freshKey.secret, rotationMsg);
+        // A rotation signed only by the new key (all a thief with the classical key could make) is refused.
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
-        circle.rotateKey(oldKey.pub, rotationByNew);
+        circle.rotateKey(oldKey.pub, freshKey.pub, deadline, rotationByNew, rotationByNew);
 
-        // The old (pinned) key signs the hand-over.
-        bytes memory rotationByOld = MlDsa87Ffi.sign(oldKey.secret, rotationMsg);
+        // Both real keys sign the hand-over: the old one authorises it, the new one proves possession.
         vm.expectEmit(true, false, false, true, address(circle));
         emit RoscaCircle.KeyRotated(m, keccak256(oldKey.pub), keccak256(freshKey.pub));
         vm.prank(m);
-        circle.rotateKey(oldKey.pub, rotationByOld);
+        circle.rotateKey(oldKey.pub, freshKey.pub, deadline, rotationByOld, rotationByNew);
         assertEq(circle.pinnedKey(m), keccak256(freshKey.pub));
 
-        // Now a bid by the old key fails and the same bid by the new key goes through.
+        // Now the old key is refused and the same bid by the new key goes through.
         vm.prank(m);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
-        circle.bid(discount, deadline, byOld);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, m));
+        circle.bid(discount, deadline, oldKey.pub, byOld);
 
         vm.prank(m);
-        circle.bid(discount, deadline, byNew);
+        circle.bid(discount, deadline, freshKey.pub, byNew);
         assertEq(circle.getRound(1).bestBidder, m);
         assertEq(circle.getRound(1).bestDiscount, discount);
     }

@@ -44,7 +44,7 @@ contract HardeningTest is RoscaBase {
     }
 
     /// A thief with the winner's classical key registers a fresh ML-DSA-87 key of their own for the
-    /// winner's account and signs with it. The circle only accepts the pinned key.
+    /// winner's account and signs with it. The circle only accepts the key it pinned at join.
     function test_keySwap_stolenClassicalKeyCannotReleaseWithANewPqcKey() public {
         readyToRelease();
         bytes memory thiefKey = keyFor("thief-pqc-key");
@@ -52,8 +52,8 @@ contract HardeningTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = keys.mockSign(thiefKey, circle.payoutMessage(1, winner, deadline));
         vm.prank(winner);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.KeyChanged.selector, winner));
-        circle.release(winner, deadline, sig);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, winner));
+        circle.release(winner, deadline, thiefKey, sig);
     }
 
     function test_keySwap_stolenClassicalKeyCannotBidWithANewPqcKey() public {
@@ -64,82 +64,181 @@ contract HardeningTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = keys.mockSign(thiefKey, circle.bidMessage(1, people[1], 50e18, deadline));
         vm.prank(people[1]);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.KeyChanged.selector, people[1]));
-        circle.bid(50e18, deadline, sig);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, people[1]));
+        circle.bid(50e18, deadline, thiefKey, sig);
     }
 
-    // ------------------------------------------------------------ key rotation needs the old key
-
-    function rotationSig(address member, bytes memory oldKey, bytes memory newKey) internal view returns (bytes memory) {
-        return keys.mockSign(oldKey, circle.keyRotationMessage(member, keccak256(newKey)));
+    /// The same key swap cannot stall the member either: after join the circle never reads the registry,
+    /// so the member still bids and collects with the pinned key.
+    function test_keySwap_cannotStallTheMember() public {
+        readyToRelease();
+        keys.setKey(winner, true, 1, keyFor("thief-pqc-key"), true);
+        keys.setKey(people[1], false, 0, "", false); // or the registry forgets a member altogether
+        (uint256 payout,,,) = circle.quotePayout(1);
+        uint256 before = fusd.balanceOf(winner);
+        releaseTo(winner);
+        assertEq(fusd.balanceOf(winner), before + payout);
+        payAll();
+        bidAs(people[1], 10e18);
+        assertEq(circle.getRound(2).bestBidder, people[1]);
     }
 
-    function test_rotateKey_withOldKeySignature_thenOnlyTheNewKeyWorks() public {
+    // ------------------------------------------------------------ key rotation needs both keys
+
+    function rotationSigs(address m, bytes memory newKey, bytes memory signOld, bytes memory signNew)
+        internal
+        view
+        returns (uint256 deadline, bytes memory byOld, bytes memory byNew)
+    {
+        deadline = block.timestamp + 1 hours;
+        bytes memory message = circle.keyRotationMessage(m, keccak256(newKey), deadline);
+        byOld = keys.mockSign(signOld, message);
+        byNew = keys.mockSign(signNew, message);
+    }
+
+    function rotate(address m, bytes memory oldKey, bytes memory newKey, bytes memory signOld, bytes memory signNew)
+        internal
+    {
+        (uint256 deadline, bytes memory byOld, bytes memory byNew) = rotationSigs(m, newKey, signOld, signNew);
+        vm.prank(m);
+        circle.rotateKey(oldKey, newKey, deadline, byOld, byNew);
+    }
+
+    function test_rotateKey_bothKeysSign_thenOnlyTheNewKeyWorks() public {
         fill();
         payAll();
         address m = people[1];
         bytes memory oldKey = pubkeyOf(m);
         bytes memory newKey = keyFor("anu-new-key");
-        keys.setKey(m, true, 1, newKey, true);
-        bytes memory sig = rotationSig(m, oldKey, newKey);
 
         vm.expectEmit(true, false, false, true, address(circle));
         emit RoscaCircle.KeyRotated(m, keccak256(oldKey), keccak256(newKey));
-        vm.prank(m);
-        circle.rotateKey(oldKey, sig);
+        rotate(m, oldKey, newKey, oldKey, newKey);
         assertEq(circle.pinnedKey(m), keccak256(newKey));
+        assertEq(circle.keyNonce(m), 1);
 
         uint256 deadline = block.timestamp + 1 hours;
-        bytes memory bidByNewKey = keys.mockSign(newKey, circle.bidMessage(1, m, 50e18, deadline));
+        bytes memory byOld = keys.mockSign(oldKey, circle.bidMessage(1, m, 50e18, deadline));
         vm.prank(m);
-        circle.bid(50e18, deadline, bidByNewKey);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, m));
+        circle.bid(50e18, deadline, oldKey, byOld);
+
+        bytes memory byNew = keys.mockSign(newKey, circle.bidMessage(1, m, 50e18, deadline));
+        vm.prank(m);
+        circle.bid(50e18, deadline, newKey, byNew);
         assertEq(circle.getRound(1).bestBidder, m);
     }
 
+    /// A thief holding the classical key and a key of their own cannot move the pin without the old key.
     function test_rotateKey_refusedWithoutTheOldKeysSignature() public {
         fill();
         address m = people[1];
-        bytes memory newKey = keyFor("attacker-key");
-        keys.setKey(m, true, 1, newKey, true);
-        // Signed by the new key (what a thief holding only the classical key could make), not the pinned one.
-        bytes memory sig = rotationSig(m, newKey, newKey);
+        bytes memory thiefKey = keyFor("attacker-key");
         bytes memory oldKey = pubkeyOf(m);
+        (uint256 dl, bytes memory byOld, bytes memory byNew) = rotationSigs(m, thiefKey, thiefKey, thiefKey);
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
-        circle.rotateKey(oldKey, sig);
+        circle.rotateKey(oldKey, thiefKey, dl, byOld, byNew);
     }
 
-    function test_rotateKey_refusesAWrongOldKey() public {
-        fill();
-        address m = people[1];
-        bytes memory newKey = keyFor("attacker-key");
-        keys.setKey(m, true, 1, newKey, true);
-        bytes memory sig = rotationSig(m, newKey, newKey);
-        vm.prank(m);
-        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.OldKeyMismatch.selector, m));
-        circle.rotateKey(newKey, sig);
-    }
-
-    function test_rotateKey_refusesTheSameKeyAndAnUnusableKey() public {
+    /// The new key must sign too (proof of possession), so nobody can pin a key they do not hold.
+    function test_rotateKey_refusedWithoutTheNewKeysSignature() public {
         fill();
         address m = people[1];
         bytes memory oldKey = pubkeyOf(m);
-        bytes memory sig = rotationSig(m, oldKey, oldKey);
+        bytes memory otherKey = keyFor("someone-elses-key");
+        (uint256 dl, bytes memory byOld, bytes memory byNew) = rotationSigs(m, otherKey, oldKey, oldKey);
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
+        circle.rotateKey(oldKey, otherKey, dl, byOld, byNew);
+    }
+
+    /// A rotation signature works once: the nonce moves on, so replaying it (even after rotating back) fails.
+    function test_rotateKey_signatureCannotBeReplayed() public {
+        fill();
+        address m = people[1];
+        bytes memory a = pubkeyOf(m);
+        bytes memory b = keyFor("anu-key-b");
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory message = circle.keyRotationMessage(m, keccak256(b), deadline);
+        bytes memory byA = keys.mockSign(a, message);
+        bytes memory byB = keys.mockSign(b, message);
+        vm.prank(m);
+        circle.rotateKey(a, b, deadline, byA, byB);
+        rotate(m, b, a, b, a); // back to A
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
+        circle.rotateKey(a, b, deadline, byA, byB);
+    }
+
+    function test_rotateKey_refusesExpiredWrongOldSameKeyAndBadLength() public {
+        fill();
+        address m = people[1];
+        bytes memory oldKey = pubkeyOf(m);
+        bytes memory sig = new bytes(4627);
+
+        uint256 past = block.timestamp - 1;
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.Expired.selector, past));
+        circle.rotateKey(oldKey, keyFor("x"), past, sig, sig);
+
+        uint256 dl = block.timestamp + 1 hours;
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.OldKeyMismatch.selector, m));
+        circle.rotateKey(keyFor("x"), keyFor("y"), dl, sig, sig);
+
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.SameKey.selector, m));
-        circle.rotateKey(oldKey, sig);
+        circle.rotateKey(oldKey, oldKey, dl, sig, sig);
 
-        keys.setKey(m, true, 1, keyFor("unproven"), false);
         vm.prank(m);
-        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NeedsPqcKey.selector, m));
-        circle.rotateKey(oldKey, sig);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.BadPubkeyLength.selector, 32));
+        circle.rotateKey(oldKey, new bytes(32), dl, sig, sig);
     }
 
     function test_rotateKey_onlyMembers() public {
         address stranger = makeAddr("stranger");
+        bytes memory k = pubkeyOf(stranger);
         vm.prank(stranger);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotMember.selector, stranger));
-        circle.rotateKey(pubkeyOf(stranger), new bytes(4627));
+        circle.rotateKey(k, k, block.timestamp, new bytes(4627), new bytes(4627));
+    }
+
+    // ------------------------------------------------------------ fees are credited, not pushed
+
+    function test_fees_creditedThenWithdrawnByTheOrganiserOnly() public {
+        readyToRelease();
+        (, uint256 fee,,) = circle.quotePayout(1);
+        releaseTo(winner);
+        assertEq(circle.feesOwed(), fee);
+        assertEq(fusd.balanceOf(organiser), 0, "nothing pushed to the organiser");
+
+        vm.prank(people[0]);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotOrganiser.selector, people[0]));
+        circle.withdrawFees();
+
+        vm.prank(organiser);
+        circle.withdrawFees();
+        assertEq(fusd.balanceOf(organiser), fee);
+        assertEq(circle.feesOwed(), 0);
+        vm.prank(organiser);
+        vm.expectRevert(RoscaCircle.NothingToWithdraw.selector);
+        circle.withdrawFees();
+    }
+
+    /// Fees owed are kept out of the refund pool when a circle is dissolved.
+    function test_fees_stayOwedAfterDissolve() public {
+        fill();
+        runRound(people[1], 100e18);
+        uint256 fee = circle.feesOwed();
+        assertGt(fee, 0);
+        vm.warp(circle.getRound(2).bidEnd + GRACE + 1);
+        vm.prank(people[0]);
+        circle.dissolve();
+        assertEq(circle.refundPool(), fusd.balanceOf(address(circle)) - circle.totalClaimable() - fee);
+        vm.prank(organiser);
+        circle.withdrawFees();
+        assertEq(fusd.balanceOf(organiser), fee);
     }
 
     // ------------------------------------------------------------ the verifier fails closed
@@ -152,7 +251,7 @@ contract HardeningTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcMalfunction.selector, PQC_VERIFY));
-        circle.release(winner, deadline, new bytes(4627));
+        circle.release(winner, deadline, pubkeyOf(winner), new bytes(4627));
     }
 
     function test_verifierWithAMalformedAnswer_failsClosed() public {
@@ -163,12 +262,12 @@ contract HardeningTest is RoscaBase {
         vm.etch(PQC_VERIFY, address(new BadWordVerifier()).code);
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcMalfunction.selector, PQC_VERIFY));
-        circle.release(winner, deadline, sig);
+        circle.release(winner, deadline, pubkeyOf(winner), sig);
 
         vm.etch(PQC_VERIFY, address(new ShortAnswerVerifier()).code);
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcUnavailable.selector, PQC_VERIFY));
-        circle.release(winner, deadline, sig);
+        circle.release(winner, deadline, pubkeyOf(winner), sig);
     }
 
     /// The verifier disappears mid-circle: releases stop, and the money still comes back through
@@ -180,7 +279,7 @@ contract HardeningTest is RoscaBase {
         vm.etch(PQC_VERIFY, "");
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcUnavailable.selector, PQC_VERIFY));
-        circle.release(winner, deadline, sig);
+        circle.release(winner, deadline, pubkeyOf(winner), sig);
 
         vm.warp(block.timestamp + GRACE + 1);
         assertTrue(circle.isStalled());
@@ -234,6 +333,12 @@ contract HardeningTest is RoscaBase {
         p.roundLength = 367 days;
         vm.prank(organiser);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.BadParams.selector, "roundLength"));
+        factory.createCircle(p);
+
+        p = defaultParams();
+        p.graceLength = 9 minutes;
+        vm.prank(organiser);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.BadParams.selector, "graceLength"));
         factory.createCircle(p);
 
         p = defaultParams();
@@ -319,6 +424,8 @@ contract HardeningTest is RoscaBase {
             vm.prank(people[i]);
             circle.withdraw();
         }
+        vm.prank(organiser);
+        circle.withdrawFees(); // the organiser's earned fee is owed, not refunded
         assertLe(fusd.balanceOf(address(circle)), people.length, "at most rounding dust is left");
         assertGt(paidOutToMembers, 0);
     }
