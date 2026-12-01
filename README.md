@@ -12,7 +12,7 @@ Nobody holds the money. The pot moves only with a majority of members and the wi
 **[Open the app](https://app.rosca.exprmnts.fun)** · [The site](https://rosca.exprmnts.fun) · [Who can move the pot?](https://rosca.exprmnts.fun/security) · [Every claim on chain](https://rosca.exprmnts.fun/proof) · [One-minute check for judges](AGENTS.md)
 
 [![Built on QoreChain](https://build.qorechain.io/badge/rosca.svg)](https://build.qorechain.io/p/rosca)
-[![QoreChain testnet](https://img.shields.io/badge/QoreChain-testnet%20(qorechain--diana)-1f6feb)](https://explore.qore.network/address/0x36f0e01992b585df9f3752bca56a07dfcdf02817)
+[![QoreChain testnet](https://img.shields.io/badge/QoreChain-testnet%20%28qorechain--diana%29-1f6feb)](https://explore.qore.network/address/0x36f0e01992b585df9f3752bca56a07dfcdf02817)
 [![Foundry: 73 tests](https://img.shields.io/badge/Foundry-73%20tests-orange)](test/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
