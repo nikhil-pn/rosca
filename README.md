@@ -261,7 +261,7 @@ media/          the 16:9 cover
 
   | Kit or library | Used for |
   | --- | --- |
-  | [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0, `foundry` template | the project skeleton and the EVM window helper (`scripts/window.ts`); the template's README is kept as [`TEMPLATE-README.md`](TEMPLATE-README.md) |
+  | [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0, `foundry` template | the project skeleton and the EVM window helper (`scripts/window.ts`); the template's own README is in the first commit |
   | [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk), [`@qorechain/evm`](https://www.npmjs.com/package/@qorechain/evm) | ML-DSA-87 keys and signatures, PQC key registration, scoped EVM windows, hybrid signing |
   | [`@qorechain/qorex-types`](https://www.npmjs.com/package/@qorechain/qorex-types) | funding the wallet from QoreX |
   | [Foundry](https://getfoundry.sh) with `forge-std` | contracts and tests |
