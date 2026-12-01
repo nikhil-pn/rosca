@@ -74,7 +74,7 @@ async function showEvm(hash) {
   if (fn?.[0] === "release") {
     sub = ok
       ? "The winner's ML-DSA-87 signature was checked on chain by pqcVerify, and a majority had approved."
-      : "Refused on chain: the payout did not carry a valid ML-DSA-87 signature from the winner for this exact recipient, amount and round. The pot did not move.";
+      : "Refused on chain: the payout was not sent by the winner with a valid ML-DSA-87 signature, by the winner's key, for this exact recipient, amount and round. The pot did not move.";
   }
   show(
     { ok, text: ok ? "Succeeded on chain" : "Reverted on chain", sub },
