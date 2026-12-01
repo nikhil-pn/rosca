@@ -1,10 +1,11 @@
 # Real ML-DSA-87 signatures against the live precompile
 
-The Foundry tests replace QoreChain's `pqcVerify` precompile with a mock, because Foundry cannot run QoreChain's
-precompiles. This page is the other half: real ML-DSA-87 keys and signatures, made with `@qorechain/sdk`, sent to the
-**live** precompile `0x…0A01` on `qorechain-diana` through `eth_call`. Every result is compared with the SDK's own
-verifier. Reproduce it with `npx tsx scripts/pqc-vectors.ts`; the vectors are in
-[`test/vectors/mldsa87.json`](../test/vectors/mldsa87.json).
+Foundry cannot run QoreChain's precompiles, so the everyday Foundry tests use a keccak stand-in for `pqcVerify`, and
+`npm run test:pqc` runs a second suite with **real** ML-DSA-87 keys and signatures (FIPS 204, verified through `vm.ffi`;
+see [`test/real/`](../test/real/)). This page ties both to the chain: real keys and signatures, made with `@qorechain/sdk`,
+sent to the **live** precompile `0x…0A01` on `qorechain-diana` through `eth_call`. Every result is compared with the SDK's own
+verifier, and the Foundry suite replays this same vector and gets the same answers. Reproduce it with
+`npx tsx scripts/pqc-vectors.ts`; the vectors are in [`test/vectors/mldsa87.json`](../test/vectors/mldsa87.json).
 
 Run at testnet block 10,583,407 on 2026-11-23. Key: 2,592 bytes, signature: 4,627 bytes (FIPS 204, ML-DSA-87).
 
