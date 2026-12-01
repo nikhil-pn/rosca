@@ -37,7 +37,7 @@ library PqcGate {
 
     /// @notice The key registry's record for `account`.
     /// @dev A precompile address that is not active "succeeds" with empty data, so the answer's length is
-    /// checked before it is decoded. The decoder itself rejects a malformed bool or uint8.
+    /// checked before it is decoded, and then its whole layout (see `_requireKeyStatusLayout`).
     function keyStatus(address account)
         internal
         view
@@ -46,7 +46,31 @@ library PqcGate {
         (bool ok, bytes memory ret) = KEY_STATUS.staticcall(abi.encodeCall(IQorePQC.pqcKeyStatus, (account)));
         // Four head words (bool, uint8, offset, bool) plus the key's length word.
         if (!ok || ret.length < 160) revert PqcUnavailable(KEY_STATUS);
+        _requireKeyStatusLayout(ret);
         return abi.decode(ret, (bool, uint8, bytes, bool));
+    }
+
+    /// @dev Checks that a pqcKeyStatus answer has exactly the ABI layout of (bool, uint8, bytes, bool) before
+    /// it is decoded: both bools are 0 or 1, the id fits a uint8, the key starts right after the head, is no
+    /// longer than an ML-DSA-87 key, and the answer is exactly as long as that key padded to whole words.
+    /// Anything else is a fault in the registry, reported as PqcMalfunction instead of a bare decode error.
+    function _requireKeyStatusLayout(bytes memory ret) private pure {
+        uint256 registered;
+        uint256 algorithmId;
+        uint256 offset;
+        uint256 proven;
+        uint256 keyLength;
+        assembly {
+            registered := mload(add(ret, 0x20))
+            algorithmId := mload(add(ret, 0x40))
+            offset := mload(add(ret, 0x60))
+            proven := mload(add(ret, 0x80))
+            keyLength := mload(add(ret, 0xa0))
+        }
+        if (
+            registered > 1 || proven > 1 || algorithmId > type(uint8).max || offset != 0x80
+                || keyLength > PUBKEY_LENGTH || ret.length != 160 + ((keyLength + 31) / 32) * 32
+        ) revert PqcMalfunction(KEY_STATUS);
     }
 
     /// @notice The verifier's answer for one (key, signature, message).

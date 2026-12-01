@@ -2,6 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {RoscaCircle} from "./RoscaCircle.sol";
+import {RoscaRules} from "./libraries/RoscaRules.sol";
 
 /// @title RoscaFactory
 /// @notice Opens savings circles and lists them. It has no owner and holds no money:
@@ -13,7 +14,9 @@ contract RoscaFactory {
     event CircleCreated(address indexed circle, address indexed organiser, string name);
 
     /// @notice Open a new circle with the caller as organiser.
+    /// Every setting is checked against RoscaRules before anything is deployed.
     function createCircle(RoscaCircle.Params calldata p) external returns (RoscaCircle circle) {
+        RoscaRules.check(p);
         circle = new RoscaCircle(p, msg.sender);
         _circles.push(circle);
         _byOrganiser[msg.sender].push(circle);

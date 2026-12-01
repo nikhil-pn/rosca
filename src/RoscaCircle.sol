@@ -3,6 +3,7 @@ pragma solidity ^0.8.28;
 
 import {IERC20Minimal} from "./interfaces/IERC20Minimal.sol";
 import {PqcGate} from "./libraries/PqcGate.sol";
+import {RoscaRules} from "./libraries/RoscaRules.sol";
 
 /// @title RoscaCircle
 /// @notice One savings circle (a chit fund, kuri or kameti). Every round each member pays the same
@@ -14,21 +15,21 @@ contract RoscaCircle {
     // ---------------------------------------------------------------- limits
 
     /// @notice At most 50 members, so every per-member loop stays cheap.
-    uint8 public constant MAX_MEMBERS = 50;
+    uint8 public constant MAX_MEMBERS = RoscaRules.MAX_MEMBERS;
     /// @notice The Chit Funds Act 1982 caps the discount at 40% of the chit amount.
-    uint16 public constant MAX_DISCOUNT_CAP_BPS = 4000;
+    uint16 public constant MAX_DISCOUNT_CAP_BPS = RoscaRules.MAX_DISCOUNT_CAP_BPS;
     /// @notice The Act allows the foreman a commission of up to 7%; Rosca caps the organiser's fee lower, at 5%.
-    uint16 public constant MAX_FEE_BPS = 500;
+    uint16 public constant MAX_FEE_BPS = RoscaRules.MAX_FEE_BPS;
     /// @notice Largest share a circle accepts. Keeps share × size × 10 000 (the largest product in the
     /// payout maths) far below 2^256, whatever the token's decimals.
-    uint256 public constant MAX_SHARE = 1e36;
+    uint256 public constant MAX_SHARE = RoscaRules.MAX_SHARE;
     /// @notice Longest bidding time and grace period a circle accepts, so money can never be parked for
     /// years behind a round that will not move.
-    uint32 public constant MAX_ROUND_LENGTH = 366 days;
-    uint32 public constant MAX_GRACE_LENGTH = 366 days;
+    uint32 public constant MAX_ROUND_LENGTH = RoscaRules.MAX_ROUND_LENGTH;
+    uint32 public constant MAX_GRACE_LENGTH = RoscaRules.MAX_GRACE_LENGTH;
     /// @notice Shortest grace period: long enough for members to approve and the winner to sign a release
     /// before anyone can call the round stalled and dissolve the circle.
-    uint32 public constant MIN_GRACE_LENGTH = 10 minutes;
+    uint32 public constant MIN_GRACE_LENGTH = RoscaRules.MIN_GRACE_LENGTH;
     /// @notice Domain tag of the payout message a winner signs.
     bytes32 public constant PAYOUT_TAG = keccak256("ROSCA-PAYOUT-V1");
     /// @notice Domain tag of the bid message a bidder signs.
@@ -156,6 +157,7 @@ contract RoscaCircle {
     error OldKeyMismatch(address member);
     error SameKey(address member);
     error BadPubkeyLength(uint256 length);
+    error NewKeyNotRegistered(address member);
     error CircleEnded();
     error NotOrganiser(address caller);
 
@@ -166,19 +168,8 @@ contract RoscaCircle {
     // ---------------------------------------------------------------- setup
 
     constructor(Params memory p, address organiser_) {
-        if (p.token == address(0) || organiser_ == address(0)) revert ZeroAddress();
-        // A call to an address with no code "succeeds" with empty return data, so a token that is
-        // not a contract would let pay() record money that never arrived.
-        if (p.token.code.length == 0) revert BadParams("token");
-        if (p.share == 0 || p.share > MAX_SHARE) revert BadParams("share");
-        if (p.size < 2 || p.size > MAX_MEMBERS) revert BadParams("size");
-        if (p.roundLength < 60 || p.roundLength > MAX_ROUND_LENGTH) revert BadParams("roundLength");
-        if (p.graceLength < MIN_GRACE_LENGTH || p.graceLength > MAX_GRACE_LENGTH) revert BadParams("graceLength");
-        if (p.maxDiscountBps > MAX_DISCOUNT_CAP_BPS) revert BadParams("maxDiscountBps");
-        if (p.feeBps > MAX_FEE_BPS) revert BadParams("feeBps");
-        if (p.quorumBps <= 5000 || p.quorumBps > 10000) revert BadParams("quorumBps");
-        if (p.securityBps > 10000) revert BadParams("securityBps");
-        if (bytes(p.name).length == 0 || bytes(p.name).length > 64) revert BadParams("name");
+        if (organiser_ == address(0)) revert ZeroAddress();
+        RoscaRules.check(p);
 
         token = IERC20Minimal(p.token);
         organiser = organiser_;
@@ -289,8 +280,9 @@ contract RoscaCircle {
         );
     }
 
-    /// @notice Move your pin to a new ML-DSA-87 key. Both keys sign `keyRotationMessage`: the old key
-    /// authorises the move and the new key proves you hold it. A classical key alone can do neither.
+    /// @notice Move your pin to a new ML-DSA-87 key. Register the new key for your account on chain first
+    /// (with its proof of possession), then both keys sign `keyRotationMessage`: the old key authorises the
+    /// move and the new key proves you hold it. A classical key alone can do neither.
     /// @param oldPubkey The pinned key (the circle stores only its hash).
     /// @param newPubkey The new 2,592-byte ML-DSA-87 public key.
     function rotateKey(
@@ -307,6 +299,9 @@ contract RoscaCircle {
         if (newPubkey.length != PqcGate.PUBKEY_LENGTH) revert BadPubkeyLength(newPubkey.length);
         bytes32 newHash = keccak256(newPubkey);
         if (newHash == oldHash) revert SameKey(msg.sender);
+        // The new key must also be the one the chain holds for this account, registered with a proof of
+        // possession, so the circle and the chain always agree on the member's post-quantum key.
+        if (PqcGate.usableKeyHash(msg.sender) != newHash) revert NewKeyNotRegistered(msg.sender);
 
         bytes memory message = keyRotationMessage(msg.sender, newHash, deadline);
         PqcGate.requireSignature(msg.sender, oldPubkey, message, signatureByOldKey);
