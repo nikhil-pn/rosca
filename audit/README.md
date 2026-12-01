@@ -11,7 +11,7 @@ as written, then a second report after the findings are fixed.
 | **3, factory v4** | 23 Nov 2026 | factory v4 (signed bids, paid-every-round rule) | **QoreChain (PQC)** | **78 / 100** | **Medium** | **Quantum-safe** | [`stage-3-v4-qcai-report-qorechain.pdf`](stage-3-v4-qcai-report-qorechain.pdf) |
 | 4, factory v4 re-run | 1 Dec 2026 | factory v4, same code as stage 3 | QoreChain (CosmWasm + PQC) | 78 / 100 | Medium | Quantum-safe | [summary](stage-4-2026-12-01-summary.png), [findings](stage-4-2026-12-01-findings.png) |
 | **5, v5** | 1 Dec 2026 | v5 before the stage 5 fixes (tag `audit-82-v5`, commit `8f0f72d`) | **QoreChain (CosmWasm + PQC)** | **82 / 100** | **Medium** | **Quantum-safe** | [`stage-5-v5-qcai-report-qorechain.pdf`](stage-5-v5-qcai-report-qorechain.pdf), [summary](stage-5-v5-2026-12-01-summary.png), [findings](stage-5-v5-2026-12-01-findings.png) |
-| 6, final v5 | 2 Dec 2026 | v5 with the stage 5 fixes | QoreChain (CosmWasm + PQC) | SCORE_TBD | TBD | TBD | TBD |
+| 6, final v5 (deployed) | 1 Dec 2026 | v5 with the stage 5 fixes (`1e0896f`) | QoreChain (CosmWasm + PQC) | **82 / 100** | **Medium** | **Quantum-safe** | [`stage-6-v5-final-qcai-report-qorechain.pdf`](stage-6-v5-final-qcai-report-qorechain.pdf) |
 
 Every run pastes `forge flatten src/RoscaFactory.sol` into dashboard.qorechain.io → AI Audit on the testnet. The first
 two runs used the default "auto-detect" setting, which read the Solidity as Ethereum code and skipped the
@@ -164,3 +164,15 @@ that answers every `pqcVerify` call, canary included, by real ML-DSA-87 (FIPS 20
 (`test/ffi/mldsa87.mjs`). They replay the vector the live precompile answered ([`docs/PQC_VECTORS.md`](../docs/PQC_VECTORS.md)),
 run a full round with real keys, try the thief with the winner's classical key, check that a real verifier never trips
 the canary, and rotate a real key. Run them with `npm run test:pqc`; plain `forge test` skips them.
+
+## Stage 6 findings (final v5) and our answers
+
+The final code scored the same 82 as stage 5. The auditor's text changed, but its points are now general ones:
+
+| # | Finding (QCAI severity) | Our assessment |
+| --- | --- | --- |
+| 1 | Precompile failure: add a fallback or another way to verify (High) | Deliberately none. Any fallback verifier is a second way in. If the precompile is down, payouts stop (never pass unchecked) and `dissolve` returns every member's money without any post-quantum call. Tests: `test_verifierDown_releaseStops_andDissolveReturnsEveryonesMoney`, `test_verifierThatAcceptsEverything_failsClosed`. |
+| 2 | Reentrancy in token operations; trust the token (Medium) | One lock on every state-changing function, the token call last, and `_pull` counts what actually arrived. Tests: `test_reentry_everyStateChangingFunctionSharesTheLock`, `test_pay_feeOnTransferTokenCannotOverstateThePot`. |
+| 3 | Validate precompile answers beyond length (Medium) | Done in v5: the verifier answer must be exactly one word of 0 or 1, and a key-registry answer must have the exact ABI layout, checked field by field against the live testnet answer. Tests: `test_verifierWithAMalformedAnswer_failsClosed`, `test_keyRegistryWithAMalformedAnswer_failsClosed`. |
+| 4 | Overflow in dividend sharing (Low) | Solidity 0.8 reverts on overflow, `MAX_SHARE` bounds every product, and `testFuzz_quoteAlwaysAddsUpToThePot` covers the maths. |
+| 5 | More events for key rotation (Info) | `KeyPinned` and `KeyRotated(member, oldKeyHash, newKeyHash)` are emitted. |
