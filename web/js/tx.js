@@ -16,6 +16,11 @@ const FN = {
   "0x378252f2": ["closeAuction", "Close the auction"],
   "0x1e31a6dd": ["approveRelease", "Approve the payout"],
   "0xc315f7d9": ["release", "Release the pot (needs the winner's ML-DSA-87 signature)"],
+  "0x54cb64db": ["bid", "Bid a discount for the pot, signed with ML-DSA-87"],
+  "0x81439619": ["bid", "Bid a discount for the pot, signed with the pinned ML-DSA-87 key"],
+  "0x91e0adfa": ["release", "Release the pot (sent by the winner, with their pinned ML-DSA-87 signature)"],
+  "0x9ce61cba": ["rotateKey", "Move the pinned ML-DSA-87 key (signed by the old and the new key)"],
+  "0x476343ee": ["withdrawFees", "The organiser takes the fees credited to them"],
   "0x3ccfd60b": ["withdraw", "Withdraw dividends, security or refund"],
   "0x3bef8a3a": ["dissolve", "Dissolve a stalled circle"],
   "0x59c5dac8": ["createCircle", "Open a new circle"],
@@ -74,7 +79,7 @@ async function showEvm(hash) {
   if (fn?.[0] === "release") {
     sub = ok
       ? "The winner's ML-DSA-87 signature was checked on chain by pqcVerify, and a majority had approved."
-      : "Refused on chain: the payout did not carry a valid ML-DSA-87 signature from the winner for this exact recipient, amount and round. The pot did not move.";
+      : "Refused on chain: the payout was not sent by the winner with a valid ML-DSA-87 signature, by the winner's key, for this exact recipient, amount and round. The pot did not move.";
   }
   show(
     { ok, text: ok ? "Succeeded on chain" : "Reverted on chain", sub },

@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;
 import {RoscaBase} from "./RoscaBase.t.sol";
 import {RoscaCircle} from "../src/RoscaCircle.sol";
 import {PqcGate} from "../src/libraries/PqcGate.sol";
+import {MockPqcPrecompile} from "./mocks/MockPqcPrecompile.sol";
 
 contract ReleaseTest is RoscaBase {
     address internal winner;
@@ -25,7 +26,7 @@ contract ReleaseTest is RoscaBase {
         uint256 before = fusd.balanceOf(winner);
         releaseTo(winner);
         assertEq(fusd.balanceOf(winner), before + payout);
-        assertEq(fusd.balanceOf(organiser), fee);
+        assertEq(circle.feesOwed(), fee, "fee credited to the organiser");
         assertTrue(circle.getRound(1).released);
         assertEq(circle.currentRound(), 2);
     }
@@ -43,8 +44,9 @@ contract ReleaseTest is RoscaBase {
         approveBy(2);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NoQuorum.selector, 2, 3));
-        circle.release(winner, deadline, sig);
+        circle.release(winner, deadline, pubkeyOf(winner), sig);
     }
 
     /// A leaked classical key: the attacker controls the winner's address (vm.prank) but signs
@@ -56,7 +58,7 @@ contract ReleaseTest is RoscaBase {
         bytes memory forged = signPayout(thief, 1, thief, deadline);
         vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
-        circle.release(thief, deadline, forged);
+        circle.release(thief, deadline, pubkeyOf(winner), forged);
     }
 
     /// A signature for one recipient cannot be reused to pay someone else.
@@ -65,19 +67,33 @@ contract ReleaseTest is RoscaBase {
         address thief = makeAddr("thief");
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
-        circle.release(thief, deadline, sig);
+        circle.release(thief, deadline, pubkeyOf(winner), sig);
     }
 
-    /// The organiser holds a valid post-quantum key of their own, and still cannot take the pot.
+    /// The organiser holds a valid post-quantum key of their own, and still cannot take the pot:
+    /// only the winner may send the release.
     function test_release_organiserCannotTakePot() public {
         approveBy(3);
         giveKey(organiser);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(organiser, 1, organiser, deadline);
         vm.prank(organiser);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
-        circle.release(organiser, deadline, sig);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotWinner.selector, organiser));
+        circle.release(organiser, deadline, pubkeyOf(organiser), sig);
+    }
+
+    /// Hybrid authorisation, the other half: a valid ML-DSA-87 signature by the winner is not enough on
+    /// its own. Anyone who is not the winner (holds no winner classical key) cannot submit it.
+    function test_release_winnersPqcSignatureAloneIsNotEnough() public {
+        approveBy(3);
+        address relayer = makeAddr("relayer");
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotWinner.selector, relayer));
+        circle.release(winner, deadline, pubkeyOf(relayer), sig);
     }
 
     function test_release_expiredSignatureReverts() public {
@@ -85,25 +101,29 @@ contract ReleaseTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
         vm.warp(deadline + 1);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.Expired.selector, deadline));
-        circle.release(winner, deadline, sig);
+        circle.release(winner, deadline, pubkeyOf(winner), sig);
     }
 
     function test_release_wrongLengthSignatureReverts() public {
         approveBy(3);
         uint256 deadline = block.timestamp + 1 hours;
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadSignatureLength.selector, 65));
-        circle.release(winner, deadline, new bytes(65));
+        circle.release(winner, deadline, pubkeyOf(winner), new bytes(65));
     }
 
-    /// If the winner's key is removed (for example after a rotation away), the old signature stops working.
-    function test_release_needsWinnersKeyStillRegistered() public {
+    /// The signature must come from the key pinned for the winner; any other public key is refused before
+    /// the verifier is even asked.
+    function test_release_needsTheWinnersPinnedKey() public {
         approveBy(3);
         uint256 deadline = block.timestamp + 1 hours;
-        bytes memory sig = signPayout(winner, 1, winner, deadline);
-        keys.setKey(winner, false, 0, "", false);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.NoPqcKey.selector, winner));
-        circle.release(winner, deadline, sig);
+        bytes memory otherKey = pubkeyOf(people[0]);
+        bytes memory sig = MockPqcPrecompile(PQC_VERIFY).mockSign(otherKey, circle.payoutMessage(1, winner, deadline));
+        vm.prank(winner);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.NotPinnedKey.selector, winner));
+        circle.release(winner, deadline, otherKey, sig);
     }
 
     function test_release_payToAnotherAddressTheWinnerChose() public {
@@ -120,7 +140,7 @@ contract ReleaseTest is RoscaBase {
         assertEq(circle.currentRound(), 2);
         uint256 deadline = block.timestamp + 1 hours;
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotClosed.selector, 2));
-        circle.release(winner, deadline, new bytes(4627));
+        circle.release(winner, deadline, pubkeyOf(winner), new bytes(4627));
     }
 
     function test_approve_twiceReverts() public {

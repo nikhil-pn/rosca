@@ -3,25 +3,39 @@ pragma solidity ^0.8.28;
 
 import {IERC20Minimal} from "./interfaces/IERC20Minimal.sol";
 import {PqcGate} from "./libraries/PqcGate.sol";
+import {RoscaRules} from "./libraries/RoscaRules.sol";
 
 /// @title RoscaCircle
 /// @notice One savings circle (a chit fund, kuri or kameti). Every round each member pays the same
 /// share into the pot, members bid the discount they accept, and the highest discount takes the pot.
-/// The pot has no owner: no key can move it except a release that carries the winner's ML-DSA-87
-/// signature and the approval of a majority of members.
+/// The pot has no owner: no key can move it except a release that the winner sends (classical key) and
+/// signs with the ML-DSA-87 key the circle pinned when they joined (post-quantum key), after a majority of
+/// members approved. Losing either key alone moves nothing.
 contract RoscaCircle {
     // ---------------------------------------------------------------- limits
 
     /// @notice At most 50 members, so every per-member loop stays cheap.
-    uint8 public constant MAX_MEMBERS = 50;
+    uint8 public constant MAX_MEMBERS = RoscaRules.MAX_MEMBERS;
     /// @notice The Chit Funds Act 1982 caps the discount at 40% of the chit amount.
-    uint16 public constant MAX_DISCOUNT_CAP_BPS = 4000;
+    uint16 public constant MAX_DISCOUNT_CAP_BPS = RoscaRules.MAX_DISCOUNT_CAP_BPS;
     /// @notice The Act allows the foreman a commission of up to 7%; Rosca caps the organiser's fee lower, at 5%.
-    uint16 public constant MAX_FEE_BPS = 500;
+    uint16 public constant MAX_FEE_BPS = RoscaRules.MAX_FEE_BPS;
+    /// @notice Largest share a circle accepts. Keeps share × size × 10 000 (the largest product in the
+    /// payout maths) far below 2^256, whatever the token's decimals.
+    uint256 public constant MAX_SHARE = RoscaRules.MAX_SHARE;
+    /// @notice Longest bidding time and grace period a circle accepts, so money can never be parked for
+    /// years behind a round that will not move.
+    uint32 public constant MAX_ROUND_LENGTH = RoscaRules.MAX_ROUND_LENGTH;
+    uint32 public constant MAX_GRACE_LENGTH = RoscaRules.MAX_GRACE_LENGTH;
+    /// @notice Shortest grace period: long enough for members to approve and the winner to sign a release
+    /// before anyone can call the round stalled and dissolve the circle.
+    uint32 public constant MIN_GRACE_LENGTH = RoscaRules.MIN_GRACE_LENGTH;
     /// @notice Domain tag of the payout message a winner signs.
     bytes32 public constant PAYOUT_TAG = keccak256("ROSCA-PAYOUT-V1");
     /// @notice Domain tag of the bid message a bidder signs.
     bytes32 public constant BID_TAG = keccak256("ROSCA-BID-V1");
+    /// @notice Domain tag of the message an old key signs to hand over to a new key.
+    bytes32 public constant ROTATE_TAG = keccak256("ROSCA-KEY-ROTATE-V2");
 
     // ---------------------------------------------------------------- types
 
@@ -88,6 +102,16 @@ contract RoscaCircle {
     /// @notice How many rounds each member has paid (by paying, or from their security). A member must
     /// have paid every round so far to bid or to be picked, so nobody can skip shares and still take a pot.
     mapping(address => uint256) public roundsPaid;
+    /// @notice keccak256 of the ML-DSA-87 key each member joined with. Bids and payouts must be signed with
+    /// this key, so registering a new post-quantum key for an account (for example with a stolen classical
+    /// key) gains nothing. Only a signature from the pinned key can move the pin (`rotateKey`).
+    mapping(address => bytes32) public pinnedKey;
+    /// @notice How many times each member has rotated their pinned key; part of every rotation message, so a
+    /// rotation signature can be used once only.
+    mapping(address => uint256) public keyNonce;
+    /// @notice Fees the organiser has earned and not yet withdrawn. Fees are credited, not pushed, so an
+    /// organiser address that cannot receive the token can never block a payout.
+    uint256 public feesOwed;
 
     uint256 public totalClaimable;
     uint256 public totalSecurity;
@@ -127,7 +151,15 @@ contract RoscaCircle {
     error NotStalled();
     error NothingToWithdraw();
     error TokenCallFailed();
+    error AmountNotReceived(uint256 expected, uint256 received);
     error Reentrant();
+    error NotWinner(address caller);
+    error OldKeyMismatch(address member);
+    error SameKey(address member);
+    error BadPubkeyLength(uint256 length);
+    error NewKeyNotRegistered(address member);
+    error CircleEnded();
+    error NotOrganiser(address caller);
 
     // ---------------------------------------------------------------- events
 
@@ -136,19 +168,8 @@ contract RoscaCircle {
     // ---------------------------------------------------------------- setup
 
     constructor(Params memory p, address organiser_) {
-        if (p.token == address(0) || organiser_ == address(0)) revert ZeroAddress();
-        // A call to an address with no code "succeeds" with empty return data, so a token that is
-        // not a contract would let pay() record money that never arrived.
-        if (p.token.code.length == 0) revert BadParams("token");
-        if (p.share == 0) revert BadParams("share");
-        if (p.size < 2 || p.size > MAX_MEMBERS) revert BadParams("size");
-        if (p.roundLength < 60) revert BadParams("roundLength");
-        if (p.graceLength < 60) revert BadParams("graceLength");
-        if (p.maxDiscountBps > MAX_DISCOUNT_CAP_BPS) revert BadParams("maxDiscountBps");
-        if (p.feeBps > MAX_FEE_BPS) revert BadParams("feeBps");
-        if (p.quorumBps <= 5000 || p.quorumBps > 10000) revert BadParams("quorumBps");
-        if (p.securityBps > 10000) revert BadParams("securityBps");
-        if (bytes(p.name).length == 0 || bytes(p.name).length > 64) revert BadParams("name");
+        if (organiser_ == address(0)) revert ZeroAddress();
+        RoscaRules.check(p);
 
         token = IERC20Minimal(p.token);
         organiser = organiser_;
@@ -165,6 +186,8 @@ contract RoscaCircle {
         emit CircleOpened(organiser_, p.token, p.share, p.size, p.name);
     }
 
+    /// @dev One lock shared by every function that changes state, so no call can re-enter the circle
+    /// while another is still running, whatever the token does.
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrant();
         _lock = 2;
@@ -215,18 +238,23 @@ contract RoscaCircle {
     // ---------------------------------------------------------------- joining
 
     event Joined(address indexed member, uint256 index);
+    event KeyPinned(address indexed member, bytes32 keyHash);
+    event KeyRotated(address indexed member, bytes32 oldKeyHash, bytes32 newKeyHash);
     event RoundStarted(uint256 indexed round, uint64 start, uint64 bidEnd);
 
     /// @notice Join the circle. Only accounts with a registered ML-DSA-87 key (with proof of
-    /// possession) can join, because only they can sign a payout.
-    function join() external inPhase(Phase.Forming) {
+    /// possession) can join, because only they can sign a payout. The key is pinned here.
+    function join() external nonReentrant inPhase(Phase.Forming) {
         if (isMember[msg.sender]) revert AlreadyMember(msg.sender);
         if (_members.length >= size) revert CircleFull();
-        if (!PqcGate.hasUsableKey(msg.sender)) revert NeedsPqcKey(msg.sender);
+        bytes32 keyHash = PqcGate.usableKeyHash(msg.sender);
+        if (keyHash == bytes32(0)) revert NeedsPqcKey(msg.sender);
 
         isMember[msg.sender] = true;
+        pinnedKey[msg.sender] = keyHash;
         _members.push(msg.sender);
         emit Joined(msg.sender, _members.length - 1);
+        emit KeyPinned(msg.sender, keyHash);
 
         if (_members.length == size) {
             phase = Phase.Running;
@@ -241,6 +269,55 @@ contract RoscaCircle {
         _rounds[r].start = start;
         _rounds[r].bidEnd = bidEnd;
         emit RoundStarted(r, start, bidEnd);
+    }
+
+    /// @notice The exact bytes both keys sign to move a member's pin from their current key to `newKeyHash`.
+    /// It names the circle, the member, the current pin, the new key, a deadline and the member's rotation
+    /// count, so each rotation signature works once, in one circle, until its deadline.
+    function keyRotationMessage(address member, bytes32 newKeyHash, uint256 deadline) public view returns (bytes memory) {
+        return abi.encode(
+            ROTATE_TAG, block.chainid, address(this), member, pinnedKey[member], newKeyHash, deadline, keyNonce[member]
+        );
+    }
+
+    /// @notice Move your pin to a new ML-DSA-87 key. Register the new key for your account on chain first
+    /// (with its proof of possession), then both keys sign `keyRotationMessage`: the old key authorises the
+    /// move and the new key proves you hold it. A classical key alone can do neither.
+    /// @param oldPubkey The pinned key (the circle stores only its hash).
+    /// @param newPubkey The new 2,592-byte ML-DSA-87 public key.
+    function rotateKey(
+        bytes calldata oldPubkey,
+        bytes calldata newPubkey,
+        uint256 deadline,
+        bytes calldata signatureByOldKey,
+        bytes calldata signatureByNewKey
+    ) external nonReentrant onlyMember {
+        if (phase != Phase.Forming && phase != Phase.Running) revert CircleEnded();
+        if (block.timestamp > deadline) revert Expired(deadline);
+        bytes32 oldHash = pinnedKey[msg.sender];
+        if (keccak256(oldPubkey) != oldHash) revert OldKeyMismatch(msg.sender);
+        if (newPubkey.length != PqcGate.PUBKEY_LENGTH) revert BadPubkeyLength(newPubkey.length);
+        bytes32 newHash = keccak256(newPubkey);
+        if (newHash == oldHash) revert SameKey(msg.sender);
+        // The new key must also be the one the chain holds for this account, registered with a proof of
+        // possession, so the circle and the chain always agree on the member's post-quantum key.
+        if (PqcGate.usableKeyHash(msg.sender) != newHash) revert NewKeyNotRegistered(msg.sender);
+
+        bytes memory message = keyRotationMessage(msg.sender, newHash, deadline);
+        PqcGate.requireSignature(msg.sender, oldPubkey, message, signatureByOldKey);
+        PqcGate.requireSignature(msg.sender, newPubkey, message, signatureByNewKey);
+
+        pinnedKey[msg.sender] = newHash;
+        keyNonce[msg.sender] += 1;
+        emit KeyRotated(msg.sender, oldHash, newHash);
+    }
+
+    /// @dev `account`'s ML-DSA-87 signature over `message`, by the key pinned for them (see PqcGate).
+    function _requireSignedByPin(address account, bytes memory message, bytes calldata pubkey, bytes calldata signature)
+        private
+        view
+    {
+        PqcGate.requireSignedBy(account, pinnedKey[account], pubkey, message, signature);
     }
 
     // ---------------------------------------------------------------- paying
@@ -265,11 +342,17 @@ contract RoscaCircle {
 
     /// @dev Both token helpers check the call succeeded and, if the token returns a value, that it
     /// is true. The token always has code (checked in the constructor). Every function that moves
-    /// money is nonReentrant and finishes its state changes before calling the token.
+    /// money holds the shared lock and finishes all its state changes before it calls the token
+    /// (checks, then effects, then the token call), so a token that calls back finds nothing to take.
+    /// `_pull` also counts what actually arrived: a token that takes a fee on transfer, or reports a
+    /// transfer it did not make, cannot make the circle record money it does not hold.
     function _pull(address from, uint256 amount) internal {
+        uint256 before = token.balanceOf(address(this));
         (bool ok, bytes memory ret) =
             address(token).call(abi.encodeCall(IERC20Minimal.transferFrom, (from, address(this), amount)));
         if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) revert TokenCallFailed();
+        uint256 received = token.balanceOf(address(this)) - before;
+        if (received != amount) revert AmountNotReceived(amount, received);
     }
 
     function _push(address to, uint256 amount) internal {
@@ -299,8 +382,10 @@ contract RoscaCircle {
     /// as in a chit fund auction. Only members who have paid every round so far and have not won can
     /// bid, and the bid carries the bidder's ML-DSA-87 signature: a stolen classical key cannot bid a
     /// member into a costly discount.
-    function bid(uint256 discount, uint256 deadline, bytes calldata signature)
+    /// @param pubkey The bidder's pinned ML-DSA-87 public key.
+    function bid(uint256 discount, uint256 deadline, bytes calldata pubkey, bytes calldata signature)
         external
+        nonReentrant
         inPhase(Phase.Running)
         onlyMember
     {
@@ -308,11 +393,13 @@ contract RoscaCircle {
         Round storage rd = _rounds[r];
         if (rd.closed || block.timestamp > rd.bidEnd) revert TooLate(r);
         if (!isEligible(msg.sender, r)) revert NotEligible(msg.sender);
-        uint256 cap = maxDiscount();
-        if (discount > cap) revert DiscountTooHigh(discount, cap);
+        {
+            uint256 cap = maxDiscount();
+            if (discount > cap) revert DiscountTooHigh(discount, cap);
+        }
         if (rd.bestBidder != address(0) && discount <= rd.bestDiscount) revert BidNotHigher(discount, rd.bestDiscount);
         if (block.timestamp > deadline) revert Expired(deadline);
-        PqcGate.requireSignedBy(msg.sender, bidMessage(r, msg.sender, discount, deadline), signature);
+        _requireSignedByPin(msg.sender, bidMessage(r, msg.sender, discount, deadline), pubkey, signature);
 
         rd.bestBidder = msg.sender;
         rd.bestDiscount = discount;
@@ -324,7 +411,7 @@ contract RoscaCircle {
     /// Past winners who did not pay are covered from the security held back from their payout.
     /// With no bid, the earliest-joined eligible member takes the pot at no discount.
     /// The loop below runs over the members, at most MAX_MEMBERS (50), so its gas is bounded.
-    function closeAuction() external inPhase(Phase.Running) onlyMember {
+    function closeAuction() external nonReentrant inPhase(Phase.Running) onlyMember {
         uint256 r = currentRound;
         Round storage rd = _rounds[r];
         if (rd.closed) revert AlreadyClosed(r);
@@ -410,7 +497,7 @@ contract RoscaCircle {
     }
 
     /// @notice Approve the release of the current round's pot to its winner.
-    function approveRelease() external inPhase(Phase.Running) onlyMember {
+    function approveRelease() external nonReentrant inPhase(Phase.Running) onlyMember {
         uint256 r = currentRound;
         Round storage rd = _rounds[r];
         if (!rd.closed) revert NotClosed(r);
@@ -421,10 +508,15 @@ contract RoscaCircle {
         emit Approved(r, msg.sender, rd.approvals);
     }
 
-    /// @notice Release the current round's pot. Anyone may submit it, but it needs a majority of
-    /// approvals and the winner's ML-DSA-87 signature over `payoutMessage`. A leaked classical
-    /// (ECDSA) key cannot produce that signature, so it cannot redirect the pot.
-    function release(address recipient, uint256 deadline, bytes calldata signature)
+    /// @notice Release the current round's pot. Hybrid authorisation: the winner must send it (their
+    /// classical key) and it must carry their ML-DSA-87 signature over `payoutMessage`, made with the key
+    /// pinned when they joined (their post-quantum key), after a majority of members approved.
+    /// A leaked classical key cannot produce the ML-DSA-87 signature, and a fault in the post-quantum
+    /// verifier alone cannot stand in for the winner's classical key: one broken layer moves nothing.
+    /// @dev If the verifier is down, releases stop (they never pass unchecked). The round then stalls and
+    /// any member can `dissolve`, which needs no post-quantum call, so the money always has a way back.
+    /// @param pubkey The winner's pinned ML-DSA-87 public key.
+    function release(address recipient, uint256 deadline, bytes calldata pubkey, bytes calldata signature)
         external
         nonReentrant
         inPhase(Phase.Running)
@@ -435,23 +527,33 @@ contract RoscaCircle {
         if (rd.released) revert AlreadyReleased(r);
         if (recipient == address(0)) revert ZeroAddress();
         if (block.timestamp > deadline) revert Expired(deadline);
-        uint16 needed = quorumNeeded();
-        if (rd.approvals < needed) revert NoQuorum(rd.approvals, needed);
+        {
+            uint16 needed = quorumNeeded();
+            if (rd.approvals < needed) revert NoQuorum(rd.approvals, needed);
+        }
 
         address winner = rd.winner;
-        PqcGate.requireSignedBy(winner, payoutMessage(r, recipient, deadline), signature);
+        if (msg.sender != winner) revert NotWinner(msg.sender);
+        _requireSignedByPin(winner, payoutMessage(r, recipient, deadline), pubkey, signature);
 
-        (uint256 payout, uint256 fee, uint256 dividend, uint256 held) = quotePayout(r);
+        uint256 payout = _settle(r, rd, winner, recipient);
+        // Interaction: the token call comes last, after every state change in _settle.
+        _push(recipient, payout);
+    }
+
+    /// @dev The effects of a release: record the payout, hold security, credit the fee and the dividend,
+    /// and move to the next round (or complete the circle). No external calls.
+    function _settle(uint256 r, Round storage rd, address winner, address recipient) private returns (uint256 payout) {
+        (uint256 pay_, uint256 fee, uint256 dividend, uint256 held) = quotePayout(r);
+        payout = pay_;
         rd.released = true;
+        feesOwed += fee;
         paidOut[winner] += payout;
         if (held != 0) {
             security[winner] += held;
             totalSecurity += held;
         }
         _shareDividend(dividend, winner, r);
-
-        _push(recipient, payout);
-        _push(organiser, fee);
         emit Released(r, winner, recipient, payout, rd.discount, fee, held);
 
         if (r == size) {
@@ -462,8 +564,21 @@ contract RoscaCircle {
         }
     }
 
+    event FeesWithdrawn(address indexed organiser, uint256 amount);
+
+    /// @notice The organiser takes the fees credited to them. Works in every phase, including after dissolve.
+    function withdrawFees() external nonReentrant {
+        if (msg.sender != organiser) revert NotOrganiser(msg.sender);
+        uint256 amount = feesOwed;
+        if (amount == 0) revert NothingToWithdraw();
+        feesOwed = 0;
+        _push(organiser, amount);
+        emit FeesWithdrawn(organiser, amount);
+    }
+
     /// @dev The discount is shared among the members who paid round `r` (the winner always has),
     /// so a member who skipped the round gets no share of it. Rounding dust goes to the winner.
+    /// `payers` is never zero: the winner must have paid every round, this one included, to be picked.
     function _shareDividend(uint256 dividend, address winner, uint256 r) internal {
         if (dividend == 0) return;
         uint256 n = _members.length;
@@ -483,6 +598,7 @@ contract RoscaCircle {
 
     event Withdrawn(address indexed member, uint256 amount);
     event Dissolved(uint256 indexed round, uint256 refundPool, uint256 refundBase);
+    event SecurityReturnedToPool(uint256 indexed round, uint256 amount);
 
     /// @notice True if the current round has stalled long enough for members to dissolve the circle.
     function isStalled() public view returns (bool) {
@@ -544,20 +660,33 @@ contract RoscaCircle {
     /// Security held back from past winners joins that pool. It was held to cover the shares the
     /// winners still owed; those rounds will never happen, so it goes to the members who paid in
     /// and have not taken a pot, not back to the winners.
-    function dissolve() external onlyMember inPhase(Phase.Running) {
+    /// @dev Dissolved is final. Security is spent in only two places, `closeAuction` (only while Running)
+    /// and `withdraw` (only once Completed), so security cleared here can never be spent again: its money
+    /// stays in the contract and is counted in `refundPool`. Each member's security is added up as it is
+    /// cleared and reported in `SecurityReturnedToPool`, and `totalSecurity` is reset to zero with it.
+    /// Rounding in `refundShare` can leave a few base units of dust in the contract.
+    function dissolve() external nonReentrant onlyMember inPhase(Phase.Running) {
         if (!isStalled()) revert NotStalled();
-        uint256 balance = token.balanceOf(address(this));
-        refundPool = balance > totalClaimable ? balance - totalClaimable : 0;
-        totalSecurity = 0;
-        uint256 base;
         uint256 n = _members.length;
+        uint256 base;
+        uint256 pooledSecurity;
         for (uint256 i; i < n; ++i) {
             address m = _members[i];
-            security[m] = 0;
+            uint256 s = security[m];
+            if (s != 0) {
+                security[m] = 0;
+                pooledSecurity += s;
+            }
             base += netContribution(m);
         }
+        totalSecurity = 0;
+        uint256 balance = token.balanceOf(address(this));
+        // Dividends already earned and the organiser's fees are owed to named people, not refunded.
+        uint256 owed = totalClaimable + feesOwed;
+        refundPool = balance > owed ? balance - owed : 0;
         refundBase = base;
         phase = Phase.Dissolved;
+        emit SecurityReturnedToPool(currentRound, pooledSecurity);
         emit Dissolved(currentRound, refundPool, base);
     }
 }

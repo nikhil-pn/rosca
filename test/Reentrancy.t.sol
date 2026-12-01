@@ -36,8 +36,9 @@ contract ReentrancyTest is RoscaBase {
         // While the pot is being sent, the token tries to release the same round again.
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(people[1], 1, people[1], deadline);
-        evil.arm(address(circle), abi.encodeCall(RoscaCircle.release, (people[1], deadline, sig)));
-        circle.release(people[1], deadline, sig);
+        evil.arm(address(circle), abi.encodeCall(RoscaCircle.release, (people[1], deadline, pubkeyOf(people[1]), sig)));
+        vm.prank(people[1]);
+        circle.release(people[1], deadline, pubkeyOf(people[1]), sig);
 
         assertTrue(evil.tried(), "the token tried to re-enter");
         assertFalse(evil.reentrySucceeded(), "the nested release must fail");

@@ -11,7 +11,7 @@ const d = readDeployments();
 const org = await account("deployer");
 const ms = await Promise.all([1, 2, 3, 4, 5].map((i) => account(`member-${i}` as const)));
 const log = (k: string, v: string) => console.log(k.padEnd(28), v);
-const made = await c.createCircle(org, d.factory as Address, { name: "Test run", shareFusd: 10, size: 5, roundSeconds: 120, graceSeconds: 120 });
+const made = await c.createCircle(org, d.factory as Address, { name: "Test run", shareFusd: 10, size: 5, roundSeconds: 120, graceSeconds: 600 });
 log("circle", `${made.address} tx ${made.tx}`);
 const circle = made.address;
 for (const [i, m] of ms.entries()) log(`join member-${i + 1}`, await c.join(m, circle));

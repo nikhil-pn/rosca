@@ -107,7 +107,7 @@ abstract contract RoscaBase is Test {
     function bidAs(address bidder, uint256 discount) internal {
         (uint256 deadline, bytes memory sig) = bidSig(circle, bidder, discount);
         vm.prank(bidder);
-        circle.bid(discount, deadline, sig);
+        circle.bid(discount, deadline, pubkeyOf(bidder), sig);
     }
 
     function fill() internal {
@@ -139,7 +139,10 @@ abstract contract RoscaBase is Test {
         uint256 r = circle.currentRound();
         address winner = circle.getRound(r).winner;
         uint256 deadline = block.timestamp + 1 hours;
-        circle.release(recipient, deadline, signPayout(winner, r, recipient, deadline));
+        // Sign first: computing the signature makes calls that would use up the prank.
+        bytes memory sig = signPayout(winner, r, recipient, deadline);
+        vm.prank(winner);
+        circle.release(recipient, deadline, pubkeyOf(winner), sig);
     }
 
     /// @notice One full round: everyone pays, `bidder` bids `discount` (none if address(0)),

@@ -11,7 +11,7 @@
  * Env: ROSCA_ROUND_SECONDS (default 1800), ROSCA_TICK_SECONDS (default 10).
  */
 import { pqcSign, generateMnemonic, deriveUnifiedAccount, type UnifiedAccount } from "@qorechain/sdk";
-import { bytesToHex, hexToBytes, type Address, type Hex } from "viem";
+import { bytesToHex, hexToBytes, type Abi, type Address, type Hex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { account, memberRoles } from "./lib/accounts.ts";
 import * as c from "./lib/circle.ts";
@@ -122,11 +122,13 @@ async function thiefTries(circle: Address, winner: UnifiedAccount, round: bigint
   } else {
     signature = await c.signPayout(winner, circle, round, winner.evm as Address, deadline);
   }
+  // Circles from factory v5 on take the signer's public key: the thief names the winner's (public) pinned key.
+  const v5 = await c.pinsKeys(circle);
   const hash = await walletFor(winner).writeContract({
     address: circle,
-    abi: c.circleAbi,
+    abi: (v5 ? c.circleAbi : c.V4_ABI) as Abi,
     functionName: "release",
-    args: [thief, deadline, signature],
+    args: (v5 ? [thief, deadline, bytesToHex(winner.pqc.publicKey), signature] : [thief, deadline, signature]) as readonly unknown[],
     gas: 1_200_000n,
     chain: qorechainTestnet,
   });
@@ -145,6 +147,8 @@ async function step(circle: Address): Promise<"done" | "wait"> {
       const owed = await c.read<bigint>(circle, "withdrawable", [m.evm]);
       if (owed > 0n) log(`withdraw ${m.evm.slice(0, 8)} ${Number(owed) / 1e6} fUSD`, await c.withdraw(m, circle));
     }
+    const fees = await c.read<bigint>(circle, "feesOwed").catch(() => 0n);
+    if (fees > 0n) log(`organiser fees ${Number(fees) / 1e6} fUSD`, await c.withdrawFees(org, circle));
     return "done";
   }
   if (phase === "Forming") {

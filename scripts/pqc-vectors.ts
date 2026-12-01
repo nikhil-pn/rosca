@@ -1,8 +1,8 @@
 /**
  * Real ML-DSA-87 signatures against QoreChain's live pqcVerify precompile (0x…0A01).
  *
- * The Foundry tests replace the precompile with a mock, because Foundry cannot run QoreChain's
- * precompiles. This script is the other half: it makes real ML-DSA-87 keys and signatures with the SDK and
+ * Foundry cannot run QoreChain's precompiles: the everyday tests use a stand-in, and npm run test:pqc
+ * runs real ML-DSA-87 through vm.ffi. This script ties both to the chain: it makes real keys and signatures with the SDK and
  * asks the testnet itself, through eth_call, whether each one verifies. It also reads a demo member's
  * registered key through pqcKeyStatus (0x…0A02), the call RoscaCircle makes before every bid and payout.
  *
@@ -85,11 +85,12 @@ writeFileSync(
   "docs/PQC_VECTORS.md",
   `# Real ML-DSA-87 signatures against the live precompile
 
-The Foundry tests replace QoreChain's \`pqcVerify\` precompile with a mock, because Foundry cannot run QoreChain's
-precompiles. This page is the other half: real ML-DSA-87 keys and signatures, made with \`@qorechain/sdk\`, sent to the
-**live** precompile \`0x…0A01\` on \`qorechain-diana\` through \`eth_call\`. Every result is compared with the SDK's own
-verifier. Reproduce it with \`npx tsx scripts/pqc-vectors.ts\`; the vectors are in
-[\`test/vectors/mldsa87.json\`](../test/vectors/mldsa87.json).
+Foundry cannot run QoreChain's precompiles, so the everyday Foundry tests use a keccak stand-in for \`pqcVerify\`, and
+\`npm run test:pqc\` runs a second suite with **real** ML-DSA-87 keys and signatures (FIPS 204, verified through \`vm.ffi\`;
+see [\`test/real/\`](../test/real/)). This page ties both to the chain: real keys and signatures, made with \`@qorechain/sdk\`,
+sent to the **live** precompile \`0x…0A01\` on \`qorechain-diana\` through \`eth_call\`. Every result is compared with the SDK's own
+verifier, and the Foundry suite replays this same vector and gets the same answers. Reproduce it with
+\`npx tsx scripts/pqc-vectors.ts\`; the vectors are in [\`test/vectors/mldsa87.json\`](../test/vectors/mldsa87.json).
 
 Run at testnet block ${block.toLocaleString("en-US")} on ${new Date().toISOString().slice(0, 10)}. Key: ${a.publicKey.length.toLocaleString("en-US")} bytes, signature: ${sig.length.toLocaleString("en-US")} bytes (FIPS 204, ML-DSA-87).
 

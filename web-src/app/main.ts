@@ -141,7 +141,12 @@ async function load(): Promise<Snap | null> {
     const i = members.findIndex((m) => m.toLowerCase() === me.toLowerCase());
     s.eligible = await A.read<boolean>(c, "isEligible", [me, round]).catch(() => i >= 0 && paid[i] && !s.won[i]);
   }
-  if (phase >= 2) s.owed = await A.read<bigint>(c, "withdrawable", [me]);
+  if (phase >= 2) {
+    s.owed = await A.read<bigint>(c, "withdrawable", [me]);
+    // v5: an organiser's credited fees are theirs to withdraw too.
+    const org = await A.read<Address>(c, "organiser");
+    if (org.toLowerCase() === me.toLowerCase()) s.owed += await A.read<bigint>(c, "feesOwed").catch(() => 0n);
+  }
   return s;
 }
 
@@ -1113,7 +1118,7 @@ function securityInto(sh: Sheet, back?: () => void) {
   const row = (ok: boolean, t: string, d: string) => `<div class="who-row"><span class="mark ${ok ? "y" : "n"}">${ok ? "✓" : "✕"}</span><div><b>${t}</b><p>${d}</p></div></div>`;
   const tried = Object.values(saved.thief);
   sh.show(`<div class="info"><h2>Who can move the pot?</h2><div class="who glass">
-    ${row(false, "The organiser", "Opens the circle, nothing else. No owner, no admin, no withdraw function.")}
+    ${row(false, "The organiser", "Opens the circle and collects their capped fee, nothing else. No owner, no admin, no way to touch the pot.")}
     ${row(false, "A thief with your phone key", "Can't make an ML-DSA-87 signature, so can't bid, collect, or open a window. Your window reaches only your circle, and the chain refuses any other transaction without your post-quantum signature.")}
     ${row(false, "A future quantum computer", "Could break the everyday key. It can't forge ML-DSA-87.")}
     ${row(true, "The winner, with a majority", "Most members approve, and the winner signs this exact payout with ML-DSA-87.")}

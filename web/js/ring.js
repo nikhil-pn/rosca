@@ -74,9 +74,9 @@ const DEMO = ["Anu", "Biju", "Chitra"];
 const STEPS = [
   { t: "Pay", caption: "Everyone pays their $10 share into the pot. Only the contract holds it." },
   { t: "Bid", caption: "Whoever needs money now bids a discount. The highest discount wins, like a real chit auction." },
-  { t: "Close", caption: "When bidding ends, anyone closes the auction. Biju wins the pot at a $3 discount." },
+  { t: "Close", caption: "When bidding ends, any member closes the auction. Biju wins the pot at a $3 discount." },
   { t: "Approve", caption: "A majority of members approves the payout." },
-  { t: "Release", caption: "Biju signs with a post-quantum ML-DSA-87 key. The chain checks it, pays Biju, and shares the $3 discount with everyone." },
+  { t: "Release", caption: "Biju sends the payout, signed with a post-quantum ML-DSA-87 key. The chain checks it, pays Biju, and shares the $3 discount with everyone." },
 ];
 
 /** A looping five-step explainer. Optional `dotsEl` gets clickable step pills. */

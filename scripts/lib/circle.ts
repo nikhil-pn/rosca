@@ -94,6 +94,16 @@ export async function pay(m: UnifiedAccount, circle: Address, targets?: Address[
 }
 
 const LEGACY_BID_ABI = [{ type: "function", name: "bid", inputs: [{ name: "discount", type: "uint256" }], outputs: [], stateMutability: "nonpayable" }] as const;
+/** bid and release as factory v4 circles take them (signature only, no public key). */
+export const V4_ABI = [
+  { type: "function", name: "bid", inputs: [{ name: "discount", type: "uint256" }, { name: "deadline", type: "uint256" }, { name: "signature", type: "bytes" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "release", inputs: [{ name: "recipient", type: "address" }, { name: "deadline", type: "uint256" }, { name: "signature", type: "bytes" }], outputs: [], stateMutability: "nonpayable" },
+] as const;
+
+/** Circles from factory v5 on pin each member's ML-DSA-87 key and take the public key with every signature. */
+export async function pinsKeys(circle: Address): Promise<boolean> {
+  return read<Hex>(circle, "pinnedKey", ["0x0000000000000000000000000000000000000000"]).then(() => true, () => false);
+}
 
 /** Bid a discount, signed with the member's ML-DSA-87 key (circles from factory v4 on check it with pqcVerify). */
 export async function bid(m: UnifiedAccount, circle: Address, discountFusd: number, targets?: Address[]): Promise<Hex> {
@@ -105,7 +115,8 @@ export async function bid(m: UnifiedAccount, circle: Address, discountFusd: numb
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600);
   const message = await read<Hex>(circle, "bidMessage", [round, m.evm, discount, deadline]);
   const signature = bytesToHex(pqcSign(m.pqc.secretKey, hexToBytes(message)));
-  return send(m, circle, circleAbi, "bid", [discount, deadline, signature], 2_500_000n);
+  if (!(await pinsKeys(circle))) return send(m, circle, V4_ABI as unknown as Abi, "bid", [discount, deadline, signature], 2_500_000n);
+  return send(m, circle, circleAbi, "bid", [discount, deadline, bytesToHex(m.pqc.publicKey), signature], 2_500_000n);
 }
 
 export async function closeAuction(m: UnifiedAccount, circle: Address, targets?: Address[]): Promise<Hex> {
@@ -131,12 +142,19 @@ export async function release(winner: UnifiedAccount, circle: Address, recipient
   const to = recipient ?? (winner.evm as Address);
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600);
   const signature = await signPayout(winner, circle, round, to, deadline);
-  return send(winner, circle, circleAbi, "release", [to, deadline, signature], 2_500_000n);
+  if (!(await pinsKeys(circle))) return send(winner, circle, V4_ABI as unknown as Abi, "release", [to, deadline, signature], 2_500_000n);
+  return send(winner, circle, circleAbi, "release", [to, deadline, bytesToHex(winner.pqc.publicKey), signature], 2_500_000n);
 }
 
 export async function withdraw(m: UnifiedAccount, circle: Address, targets?: Address[]): Promise<Hex> {
   await ensureWindow(m, targets ?? scope(circle));
   return send(m, circle, circleAbi, "withdraw", [], 300_000n);
+}
+
+/** The organiser takes the fees credited to them (circles from factory v5 on). */
+export async function withdrawFees(organiser: UnifiedAccount, circle: Address, targets?: Address[]): Promise<Hex> {
+  await ensureWindow(organiser, targets ?? scope(circle));
+  return send(organiser, circle, circleAbi, "withdrawFees", [], 300_000n);
 }
 
 /** Dissolve a stalled circle: money left goes back in proportion to what each member put in. */

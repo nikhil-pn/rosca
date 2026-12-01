@@ -51,6 +51,8 @@ contract ExitTest is RoscaBase {
                 circle.withdraw();
             }
         }
+        vm.prank(organiser);
+        circle.withdrawFees();
         assertEq(fusd.balanceOf(address(circle)), 0, "nothing left behind");
     }
 
@@ -70,6 +72,8 @@ contract ExitTest is RoscaBase {
             }
             end += fusd.balanceOf(people[i]);
         }
+        vm.prank(organiser);
+        circle.withdrawFees();
         assertEq(end + fusd.balanceOf(organiser), start, "only the capped fee left the members");
     }
 
@@ -133,6 +137,8 @@ contract ExitTest is RoscaBase {
             }
             paidOutTotal += fusd.balanceOf(people[i]);
         }
+        vm.prank(organiser);
+        circle.withdrawFees(); // the organiser's earned fee is owed, not refunded
         assertLe(fusd.balanceOf(address(circle)), SIZE, "at most rounding dust stays");
     }
 
