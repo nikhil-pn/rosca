@@ -22,6 +22,8 @@ export async function fundFromQorex(to: string, uqor: bigint, fusd: bigint): Pro
   const from = (await native.getKey(NET.chainId)).bech32Address;
   const amount = [{ denom: "uqor", amount: uqor.toString() }];
   if (fusd > 0n) amount.push({ denom: NET.fusdDenom, amount: fusd.toString() });
+  // Cosmos SDK rejects a coin list that is not sorted by denom ("invalid coins"): "erc20:…" must come before "uqor".
+  amount.sort((a, b) => (a.denom < b.denom ? -1 : a.denom > b.denom ? 1 : 0));
   const value = MsgSend.encode(MsgSend.fromPartial({ fromAddress: from, toAddress: to, amount })).finish();
   const res = await qorexSignAndBroadcast({
     chainId: NET.chainId,
