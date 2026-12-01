@@ -9,11 +9,24 @@ as written, then a second report after the findings are fixed.
 | 2, after fixes | 22 Nov 2026 | factory v3, same command | auto-detect (read as Ethereum) | 72 / 100 | High | not scored | [`stage-2-qcai-report.pdf`](stage-2-qcai-report.pdf) |
 | **2, after fixes** | 22 Nov 2026 | factory v3, same code | **QoreChain (PQC)** | **78 / 100** | **Medium** | **Quantum-safe** | [`stage-2-qcai-report-qorechain.pdf`](stage-2-qcai-report-qorechain.pdf) |
 | **3, factory v4** | 23 Nov 2026 | factory v4 (signed bids, paid-every-round rule) | **QoreChain (PQC)** | **78 / 100** | **Medium** | **Quantum-safe** | [`stage-3-v4-qcai-report-qorechain.pdf`](stage-3-v4-qcai-report-qorechain.pdf) |
+| 4, factory v4 re-run | 1 Dec 2026 | factory v4, same code as stage 3 | QoreChain (CosmWasm + PQC) | 78 / 100 | Medium | Quantum-safe | [summary](stage-4-2026-12-01-summary.png), [findings](stage-4-2026-12-01-findings.png) |
+| **5, v5** | 1 Dec 2026 | v5 before the stage 5 fixes (tag `audit-82-v5`, commit `8f0f72d`) | **QoreChain (CosmWasm + PQC)** | **82 / 100** | **Medium** | **Quantum-safe** | [`stage-5-v5-qcai-report-qorechain.pdf`](stage-5-v5-qcai-report-qorechain.pdf), [summary](stage-5-v5-2026-12-01-summary.png), [findings](stage-5-v5-2026-12-01-findings.png) |
+| 6, final v5 | 2 Dec 2026 | v5 with the stage 5 fixes | QoreChain (CosmWasm + PQC) | SCORE_TBD | TBD | TBD | TBD |
 
 Every run pastes `forge flatten src/RoscaFactory.sol` into dashboard.qorechain.io → AI Audit on the testnet. The first
 two runs used the default "auto-detect" setting, which read the Solidity as Ethereum code and skipped the
 post-quantum checks. The third run, on the same code, chose QoreChain: the auditor then checks the ML-DSA-87 path
-and rates the contract quantum-safe. We list all three so the numbers can be compared fairly.
+and rates the contract quantum-safe. We list all of them so the numbers can be compared fairly.
+
+How to read the scores:
+
+- **72 to 78 came from the setting, not from code.** Stage 2 ran the same code twice: 72 on auto-detect, 78 on the
+  QoreChain setting. The fixes between stage 1 and stage 2 did not move the auto-detect score.
+- **78 to 82 came from code.** Stages 4 and 5 ran on the same day with the same setting (QoreChain (CosmWasm + PQC),
+  which the dashboard labels "Framework: CosmWasm + PQC"). Stage 4 is the v4 code again and gave 78, as on 23 Nov.
+  Stage 5 is the v5 code and gave 82.
+- **An AI auditor is not a proof.** Its findings are worded generally and can repeat across runs. We answer each one
+  against the code and a test, below.
 
 ## Stage 1 findings and what we do about each
 
@@ -86,3 +99,68 @@ in the table). Its findings and our answers:
 | 3 | Security handling at auction close (Medium) | As in stage 2: a share is taken from security only for a past winner who has not paid, and `security`, `totalSecurity`, `paid`, `paidIn` and `roundsPaid` change together. The invariants check it over 128,000 random actions. |
 | 4 | Bounds on parameters such as share and size (Low) | Size is capped at 50 members (`MAX_MEMBERS`); Solidity 0.8 reverts on overflow, and `testFuzz_quoteAlwaysAddsUpToThePot` covers the maths. |
 | 5 | ML-DSA-87 key required to join (Info) | Noted by the auditor as a positive feature. |
+
+## v5 (1 Dec 2026)
+
+v5 is a hardening release. It came from the stage 4 findings (the v4 re-run), an independent review by a fresh agent, and
+then the stage 5 findings. Tests: 98 Foundry tests pass with plain `forge test` (invariants over 128,000 random
+actions), plus 5 tests with real ML-DSA-87 keys and signatures (`npm run test:pqc`, below).
+
+### A weakness in v4, found by the independent review
+
+In v4, `release` checked the winner's signature against the key the chain's registry held for the winner **at the time
+of the release**, and anyone could submit the release. So if the chain ever let a classical key register a new
+post-quantum key for its account, a thief with the winner's classical key could have registered a key of their own,
+signed a payout to themselves and redirected the pot. We have no evidence that QoreChain allows such a re-registration;
+the point is that v4's safety depended on it not doing so. v5 closes it in two ways:
+
+- **Pinned keys.** `join` stores keccak256 of the member's registered ML-DSA-87 key (`pinnedKey`). `bid` and `release` take
+  the signer's public key as a parameter and refuse any key whose hash is not the pin (`NotPinnedKey`), before the verifier
+  is called. After join the circle never reads the registry again, so a new key registered for the account can neither
+  sign for the member nor stop the member from signing.
+- **Hybrid release.** `release` must be sent by the winner (`msg.sender == winner`, else `NotWinner`), and carry the
+  winner's signature by the pinned key. One broken layer moves nothing: a stolen classical key lacks the ML-DSA-87
+  signature, and a fault in the verifier alone does not give anyone the winner's classical key.
+
+Tests: `test_keySwap_stolenClassicalKeyCannotReleaseWithANewPqcKey`, `test_keySwap_stolenClassicalKeyCannotBidWithANewPqcKey`,
+`test_keySwap_cannotStallTheMember`, `test_release_winnersPqcSignatureAloneIsNotEnough`, `test_release_organiserCannotTakePot`,
+`test_release_needsTheWinnersPinnedKey`, and with real keys `test_thiefWithWinnersClassicalKey_cannotRelease`.
+
+The same review also led to:
+
+| Issue in v4 | Change in v5 | Tests |
+| --- | --- | --- |
+| A member could not change their post-quantum key safely | `rotateKey(oldPubkey, newPubkey, deadline, sigByOld, sigByNew)`: both keys sign `keyRotationMessage`, which names the chain, circle, member, current pin, new key, a deadline and a per-member nonce (`keyNonce`), so a rotation signature works once. The new key must also be the one registered on chain with proof of possession (`NewKeyNotRegistered`, added after stage 5) | `test_rotateKey_bothKeysSign_thenOnlyTheNewKeyWorks`, `test_rotateKey_refusedWithoutTheOldKeysSignature`, `test_rotateKey_refusedWithoutTheNewKeysSignature`, `test_rotateKey_signatureCannotBeReplayed`, `test_rotateKey_refusesExpiredWrongOldSameKeyAndBadLength`, `test_rotateKey_newKeyMustBeRegisteredOnChain`, `test_rotateKey_onlyMembers`, `test_rotateKey_realOldKeySigns_thenOnlyTheNewKeyBids` |
+| The organiser's fee was pushed to the organiser inside `release`, so an organiser address that could not receive the token would block every payout | The fee is credited (`feesOwed`) and the organiser withdraws it (`withdrawFees`); `dissolve` keeps it out of the refund pool | `test_fees_creditedThenWithdrawnByTheOrganiserOnly`, `test_fees_stayOwedAfterDissolve` |
+| The grace period could be 60 seconds, so a member could dissolve a circle before the approvals and the winner's release landed | `MIN_GRACE_LENGTH` = 10 minutes | `test_params_rejectRoundsAndGraceLongerThanAYear` (refuses 9 minutes) |
+
+### Stage 4 (v4 re-run) findings and what v5 changed
+
+| # | Finding (QCAI severity) | What v5 does | Tests |
+| --- | --- | --- | --- |
+| 1 | Potential ML-DSA-87 signature verification failure if the precompiles malfunction (High) | `PqcGate` fails closed. Raw `staticcall`s with exact length checks (`PqcUnavailable`); the verifier's answer must be one word, 0 or 1 (`PqcMalfunction`). A canary: after a signature verifies, the same signature must **not** verify the message prefixed with `CANARY_TAG`, so a verifier that says yes to everything cannot let a forgery through. If the verifier is down, payouts stop and `dissolve`, which needs no post-quantum call, returns everyone's money | `test_verifierThatAcceptsEverything_failsClosed`, `test_verifierWithAMalformedAnswer_failsClosed`, `test_verifierDown_releaseStops_andDissolveReturnsEveryonesMoney`, `test_keyRegistryDown_joinFailsClosed`, `test_realVerifier_neverTripsTheCanary` |
+| 2 | Reentrancy risk in token transfers (Medium) | One shared lock on every state-changing function (in v4 only `pay`, `release` and `withdraw` had it). `release` makes every state change first and calls the token last. `_pull` checks the balance the circle actually received, so a fee-on-transfer token is refused (`AmountNotReceived`) | `test_reentry_everyStateChangingFunctionSharesTheLock`, `test_pay_feeOnTransferTokenCannotOverstateThePot`, `test_release_reentryDuringPayoutFails`, `test_withdraw_reentryDuringWithdrawFails` |
+| 3 | Incomplete security handling during dissolution (Medium) | Dissolved is final, and security is spent only in `closeAuction` (while Running) and `withdraw` (once Completed), so cleared security can never be spent again. `dissolve` now sums the security it pools and reports it (`SecurityReturnedToPool`) | `test_dissolve_poolsAllHeldSecurity_whichCanNeverBeSpentAgain`, `invariant_securityBooksBalance` |
+| 4 | Missing input validation for large values (Low) | `MAX_SHARE` = 1e36, rounds and grace at most 366 days, grace at least 10 minutes; one rule set, `RoscaRules`, checked by the factory and by the circle's constructor | `test_params_rejectAHugeShare`, `test_params_rejectRoundsAndGraceLongerThanAYear`, `test_params_acceptTheLargestAllowedValues` |
+| 5 | Hard-coded precompile addresses (Info) | Kept on purpose: `0x…0A01` and `0x…0A02` are part of QoreChain, like `ecrecover` at `0x01`. An address that could be changed later would let whoever changes it pick the verifier a circle trusts | |
+
+### Stage 5 (v5) findings and our responses
+
+Stage 5 audited the v5 code tagged `audit-82-v5`. Three of its findings led to changes after the run (commit `1e0896f`);
+that final code is what stage 6 audits.
+
+| # | Finding (QCAI severity) | Response | Tests |
+| --- | --- | --- | --- |
+| 1 | Validate precompile responses beyond length checks; consider a fallback or logging (High) | **Changed after the run.** `PqcGate` now checks the whole ABI layout of a `pqcKeyStatus` answer before decoding it: both bools 0 or 1, the id fits a uint8, the key offset is `0x80`, the key is no longer than 2,592 bytes and the answer is exactly as long as that key padded to whole words; anything else is `PqcMalfunction`. We checked the layout against the live testnet precompile: a registered member's answer (2,752 bytes) and an unknown account's (160 bytes) both pass. The `pqcVerify` answer was already checked to be one word, 0 or 1. No fallback verifier: it would add attack surface, and `dissolve` already returns the money if the verifier is down. The revert names the faulty precompile | `test_keyRegistryWithAMalformedAnswer_failsClosed`, `test_keyRegistryDown_joinFailsClosed`, `test_verifierWithAMalformedAnswer_failsClosed` |
+| 2 | Reentrancy risk in token transfers; use checks-effects-interactions more rigorously (Medium) | Already in the audited code: the shared lock, state changes before every token call (`release` settles first, then pays), and the balance check in `_pull`. No change | as stage 4, finding 2 |
+| 3 | Key rotation does not check that the new key is registered with proof of possession (Medium) | **Fixed after the run.** `rotateKey` reverts with `NewKeyNotRegistered` unless the new key is the account's key in `pqcKeyStatus`, registered with proof of possession, so the circle and the chain agree on the member's key | `test_rotateKey_newKeyMustBeRegisteredOnChain` |
+| 4 | Input validation for public functions in the factory (Low) | **Fixed after the run.** `RoscaFactory.createCircle` runs `RoscaRules.check` before it deploys anything, and the circle's constructor runs it again | `test_params_*` tests, all through `factory.createCircle` |
+| 5 | Static calls for precompiles (Info) | Noted by the auditor as a positive: every precompile call is a `staticcall` | |
+
+### Real ML-DSA-87 in Foundry
+
+The 98 tests use a keccak mock of `pqcVerify`. Five more tests (`test/real/RealMlDsa87.t.sol`) replace it with a verifier
+that answers every `pqcVerify` call, canary included, by real ML-DSA-87 (FIPS 204) verification through `vm.ffi`
+(`test/ffi/mldsa87.mjs`). They replay the vector the live precompile answered ([`docs/PQC_VECTORS.md`](../docs/PQC_VECTORS.md)),
+run a full round with real keys, try the thief with the winner's classical key, check that a real verifier never trips
+the canary, and rotate a real key. Run them with `npm run test:pqc`; plain `forge test` skips them.
