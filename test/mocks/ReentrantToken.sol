@@ -11,6 +11,7 @@ contract ReentrantToken is MockERC20 {
     bool public armed;
     bool public tried;
     bool public reentrySucceeded;
+    bytes public reentryRevert;
 
     function arm(address target_, bytes calldata payload_) external {
         target = target_;
@@ -22,8 +23,9 @@ contract ReentrantToken is MockERC20 {
         if (!armed) return;
         armed = false;
         tried = true;
-        (bool ok,) = target.call(payload);
+        (bool ok, bytes memory ret) = target.call(payload);
         reentrySucceeded = ok;
+        reentryRevert = ret;
     }
 
     function transfer(address to, uint256 amount) external override returns (bool) {
