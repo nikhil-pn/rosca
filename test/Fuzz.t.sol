@@ -35,7 +35,8 @@ contract FuzzTest is RoscaBase {
         circle.bid(discount, dl, sig);
     }
 
-    /// A random signer can never release the pot, whoever they are.
+    /// A random signer can never release the pot, even when the transaction comes from the winner's
+    /// own address (a stolen classical key).
     function testFuzz_onlyTheWinnersKeyReleases(address signer) public {
         bidAs(people[1], 10e18);
         endBidding();
@@ -45,6 +46,7 @@ contract FuzzTest is RoscaBase {
         vm.assume(signer != people[1]);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(signer, 1, signer, deadline);
+        vm.prank(people[1]);
         vm.expectRevert();
         circle.release(signer, deadline, sig);
     }

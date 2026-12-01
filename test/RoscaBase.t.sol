@@ -139,7 +139,10 @@ abstract contract RoscaBase is Test {
         uint256 r = circle.currentRound();
         address winner = circle.getRound(r).winner;
         uint256 deadline = block.timestamp + 1 hours;
-        circle.release(recipient, deadline, signPayout(winner, r, recipient, deadline));
+        // Sign first: computing the signature makes calls that would use up the prank.
+        bytes memory sig = signPayout(winner, r, recipient, deadline);
+        vm.prank(winner);
+        circle.release(recipient, deadline, sig);
     }
 
     /// @notice One full round: everyone pays, `bidder` bids `discount` (none if address(0)),

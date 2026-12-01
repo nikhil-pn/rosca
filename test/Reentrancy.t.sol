@@ -37,6 +37,7 @@ contract ReentrancyTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(people[1], 1, people[1], deadline);
         evil.arm(address(circle), abi.encodeCall(RoscaCircle.release, (people[1], deadline, sig)));
+        vm.prank(people[1]);
         circle.release(people[1], deadline, sig);
 
         assertTrue(evil.tried(), "the token tried to re-enter");

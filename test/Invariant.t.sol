@@ -68,7 +68,9 @@ contract CircleHandler is Test {
         }
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory message = circle.payoutMessage(r, rd.winner, deadline);
-        circle.release(rd.winner, deadline, verifier.mockSign(keyOf(rd.winner), message));
+        bytes memory sig = verifier.mockSign(keyOf(rd.winner), message);
+        vm.prank(rd.winner);
+        circle.release(rd.winner, deadline, sig);
     }
 
     function keyOf(address a) internal pure returns (bytes memory pk) {
@@ -113,6 +115,18 @@ contract InvariantTest is RoscaBase {
         uint256 total = fusd.balanceOf(address(circle)) + fusd.balanceOf(organiser);
         for (uint256 i; i < people.length; ++i) total += fusd.balanceOf(people[i]);
         assertEq(total, 10_000e18 * people.length);
+    }
+
+    /// The security books balance: the total always equals what is held for each member.
+    function invariant_securityBooksBalance() public view {
+        uint256 sum;
+        for (uint256 i; i < people.length; ++i) sum += circle.security(people[i]);
+        assertEq(circle.totalSecurity(), sum);
+    }
+
+    /// Every member's pinned key is the ML-DSA-87 key they joined with.
+    function invariant_pinnedKeysNeverChangeWithoutRotation() public view {
+        for (uint256 i; i < people.length; ++i) assertEq(circle.pinnedKey(people[i]), keccak256(pubkeyOf(people[i])));
     }
 
     /// Nobody wins more than once.

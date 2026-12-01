@@ -43,6 +43,7 @@ contract ReleaseTest is RoscaBase {
         approveBy(2);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NoQuorum.selector, 2, 3));
         circle.release(winner, deadline, sig);
     }
@@ -65,19 +66,33 @@ contract ReleaseTest is RoscaBase {
         address thief = makeAddr("thief");
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
         circle.release(thief, deadline, sig);
     }
 
-    /// The organiser holds a valid post-quantum key of their own, and still cannot take the pot.
+    /// The organiser holds a valid post-quantum key of their own, and still cannot take the pot:
+    /// only the winner may send the release.
     function test_release_organiserCannotTakePot() public {
         approveBy(3);
         giveKey(organiser);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(organiser, 1, organiser, deadline);
         vm.prank(organiser);
-        vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, winner));
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotWinner.selector, organiser));
         circle.release(organiser, deadline, sig);
+    }
+
+    /// Hybrid authorisation, the other half: a valid ML-DSA-87 signature by the winner is not enough on
+    /// its own. Anyone who is not the winner (holds no winner classical key) cannot submit it.
+    function test_release_winnersPqcSignatureAloneIsNotEnough() public {
+        approveBy(3);
+        address relayer = makeAddr("relayer");
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory sig = signPayout(winner, 1, winner, deadline);
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NotWinner.selector, relayer));
+        circle.release(winner, deadline, sig);
     }
 
     function test_release_expiredSignatureReverts() public {
@@ -85,6 +100,7 @@ contract ReleaseTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
         vm.warp(deadline + 1);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.Expired.selector, deadline));
         circle.release(winner, deadline, sig);
     }
@@ -92,6 +108,7 @@ contract ReleaseTest is RoscaBase {
     function test_release_wrongLengthSignatureReverts() public {
         approveBy(3);
         uint256 deadline = block.timestamp + 1 hours;
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadSignatureLength.selector, 65));
         circle.release(winner, deadline, new bytes(65));
     }
@@ -102,6 +119,7 @@ contract ReleaseTest is RoscaBase {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory sig = signPayout(winner, 1, winner, deadline);
         keys.setKey(winner, false, 0, "", false);
+        vm.prank(winner);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.NoPqcKey.selector, winner));
         circle.release(winner, deadline, sig);
     }
