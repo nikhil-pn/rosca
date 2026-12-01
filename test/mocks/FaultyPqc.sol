@@ -36,3 +36,18 @@ contract FeeOnTransferToken is MockERC20 {
         return true;
     }
 }
+
+/// @notice A broken pqcKeyStatus whose answer breaks the ABI layout: a "bool" of 2 and a wrong offset.
+contract MalformedKeyStatus {
+    fallback(bytes calldata) external returns (bytes memory) {
+        bytes memory key = new bytes(2592);
+        return abi.encodePacked(uint256(2), uint256(1), uint256(0x60), uint256(1), uint256(key.length), key);
+    }
+}
+
+/// @notice A broken pqcKeyStatus that claims a key longer than any ML-DSA-87 key.
+contract OversizedKeyStatus {
+    fallback(bytes calldata) external returns (bytes memory) {
+        return abi.encode(true, uint8(1), new bytes(5000), true);
+    }
+}

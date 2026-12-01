@@ -236,6 +236,7 @@ contract RealMlDsa87Test is RoscaBase {
         address m = people[1];
         Key memory oldKey = realKey[m];
         Key memory freshKey = newKey("binu-new-key");
+        keys.setKey(m, true, 1, freshKey.pub, true); // the member registers the new key on chain first
 
         uint256 discount = 20e18;
         uint256 deadline = block.timestamp + 1 hours;

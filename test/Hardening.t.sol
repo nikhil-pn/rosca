@@ -9,7 +9,9 @@ import {
     AcceptsEverythingVerifier,
     BadWordVerifier,
     ShortAnswerVerifier,
-    FeeOnTransferToken
+    FeeOnTransferToken,
+    MalformedKeyStatus,
+    OversizedKeyStatus
 } from "./mocks/FaultyPqc.sol";
 
 /// @notice Factory v5: pinned ML-DSA-87 keys, hybrid release, a verifier that fails closed, balance-checked
@@ -110,6 +112,7 @@ contract HardeningTest is RoscaBase {
         address m = people[1];
         bytes memory oldKey = pubkeyOf(m);
         bytes memory newKey = keyFor("anu-new-key");
+        keys.setKey(m, true, 1, newKey, true); // the member registers the new key on chain first
 
         vm.expectEmit(true, false, false, true, address(circle));
         emit RoscaCircle.KeyRotated(m, keccak256(oldKey), keccak256(newKey));
@@ -135,6 +138,7 @@ contract HardeningTest is RoscaBase {
         address m = people[1];
         bytes memory thiefKey = keyFor("attacker-key");
         bytes memory oldKey = pubkeyOf(m);
+        keys.setKey(m, true, 1, thiefKey, true); // the classical key can register a new key on chain
         (uint256 dl, bytes memory byOld, bytes memory byNew) = rotationSigs(m, thiefKey, thiefKey, thiefKey);
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
@@ -147,6 +151,7 @@ contract HardeningTest is RoscaBase {
         address m = people[1];
         bytes memory oldKey = pubkeyOf(m);
         bytes memory otherKey = keyFor("someone-elses-key");
+        keys.setKey(m, true, 1, otherKey, true);
         (uint256 dl, bytes memory byOld, bytes memory byNew) = rotationSigs(m, otherKey, oldKey, oldKey);
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
@@ -163,9 +168,12 @@ contract HardeningTest is RoscaBase {
         bytes memory message = circle.keyRotationMessage(m, keccak256(b), deadline);
         bytes memory byA = keys.mockSign(a, message);
         bytes memory byB = keys.mockSign(b, message);
+        keys.setKey(m, true, 1, b, true);
         vm.prank(m);
         circle.rotateKey(a, b, deadline, byA, byB);
+        keys.setKey(m, true, 1, a, true);
         rotate(m, b, a, b, a); // back to A
+        keys.setKey(m, true, 1, b, true);
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(PqcGate.BadPqcSignature.selector, m));
         circle.rotateKey(a, b, deadline, byA, byB);
@@ -194,6 +202,23 @@ contract HardeningTest is RoscaBase {
         vm.prank(m);
         vm.expectRevert(abi.encodeWithSelector(RoscaCircle.BadPubkeyLength.selector, 32));
         circle.rotateKey(oldKey, new bytes(32), dl, sig, sig);
+    }
+
+    /// The new key must be the one the chain holds for the account, registered with a proof of possession.
+    function test_rotateKey_newKeyMustBeRegisteredOnChain() public {
+        fill();
+        address m = people[1];
+        bytes memory oldKey = pubkeyOf(m);
+        bytes memory newKey = keyFor("not-registered");
+        (uint256 dl, bytes memory byOld, bytes memory byNew) = rotationSigs(m, newKey, oldKey, newKey);
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NewKeyNotRegistered.selector, m));
+        circle.rotateKey(oldKey, newKey, dl, byOld, byNew);
+
+        keys.setKey(m, true, 1, newKey, false); // registered, but without a proof of possession
+        vm.prank(m);
+        vm.expectRevert(abi.encodeWithSelector(RoscaCircle.NewKeyNotRegistered.selector, m));
+        circle.rotateKey(oldKey, newKey, dl, byOld, byNew);
     }
 
     function test_rotateKey_onlyMembers() public {
@@ -291,6 +316,19 @@ contract HardeningTest is RoscaBase {
             assertEq(fusd.balanceOf(people[i]), 10_000e18, "everyone gets their share back");
         }
         assertEq(fusd.balanceOf(address(circle)), 0);
+    }
+
+    /// A registry answer that breaks the ABI layout is reported as a malfunction, never decoded loosely.
+    function test_keyRegistryWithAMalformedAnswer_failsClosed() public {
+        vm.etch(PQC_KEY_STATUS, address(new MalformedKeyStatus()).code);
+        vm.prank(people[0]);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcMalfunction.selector, PQC_KEY_STATUS));
+        circle.join();
+
+        vm.etch(PQC_KEY_STATUS, address(new OversizedKeyStatus()).code);
+        vm.prank(people[0]);
+        vm.expectRevert(abi.encodeWithSelector(PqcGate.PqcMalfunction.selector, PQC_KEY_STATUS));
+        circle.join();
     }
 
     function test_keyRegistryDown_joinFailsClosed() public {
