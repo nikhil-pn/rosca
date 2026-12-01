@@ -181,7 +181,7 @@ The site (`web/`) is plain HTML and CSS; the app's sources are in `web-src/`.
 | Video, 3 minutes at most | on the [project page](https://build.qorechain.io/p/rosca) and the site's "Watch demo" | link at the top of this file once it is up |
 | Testnet addresses (`qor1…` and `0x…`) | [above](#live-on-the-qorechain-testnet) | |
 | Kits credited | [Hackathon notes](#hackathon-notes) | ticked on the project page (3 of 3 verified) |
-| Threat model | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): 20 threats, each mapped to a test or an on-chain attack, plus the risk that is left | |
+| Threat model | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): 29 threats, each mapped to a test or an on-chain attack, plus the risk that is left | |
 | Best AI-Native Build | [`AI_USAGE.md`](AI_USAGE.md) and the session log [`docs/AI_LOG.md`](docs/AI_LOG.md) | |
 
 ## Security
@@ -222,7 +222,7 @@ Inside the member's circle-only window, the stolen key *can* still pay the membe
 - **The organiser's fee cannot block a payout.** It is credited and the organiser withdraws it (`withdrawFees`); on dissolve it stays owed to the organiser, outside the refund pool.
 - **Bounded terms.** Discount at most 40%, organiser fee at most 5% and only from discounts, at most 50 members, share at most 1e36 base units, rounds and grace at most 366 days, grace at least 10 minutes, the token must be a contract. The factory and the circle check the same rules ([`RoscaRules`](src/libraries/RoscaRules.sol)).
 
-The full model, with 20 threats and a test or an on-chain attack for each, is [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
+The full model, with 29 threats and a test or an on-chain attack for each, is [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
 ### What you trust us for
 
