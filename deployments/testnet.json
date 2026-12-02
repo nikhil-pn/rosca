@@ -212,11 +212,21 @@
       "address": "0x1Cd07f5811A832cC9cd1a34FcD7DA35aCcBf1e30",
       "name": "Family chit #41",
       "tx": "0xf9e8935ea25ee86b006ef99c41d5e0e6c0cb70fe8989ade8e366a34e449a945a"
+    },
+    {
+      "address": "0x7B0B8e8d5C90A1E4440C4409417B252C1cC075Fe",
+      "name": "Friends kameti #42",
+      "tx": "0x28d26368957682b9638f26a747da0f4c0c46546020e2a15d537278ad7d62f7ce"
+    },
+    {
+      "address": "0x5fBC318277b629307FB5ABD47Bc4e2676531cfc7",
+      "name": "Office kuri #43",
+      "tx": "0xccfd6b16c0ed9a9f1a120a6b1277d0ff36db7b65118d4d78fd12690532e3a8be"
     }
   ],
   "live": {
-    "address": "0x1Cd07f5811A832cC9cd1a34FcD7DA35aCcBf1e30",
-    "count": 41
+    "address": "0x5fBC318277b629307FB5ABD47Bc4e2676531cfc7",
+    "count": 43
   },
   "attacks": [
     {
@@ -1158,6 +1168,35 @@
       "status": "refused",
       "at": "2026-12-01T15:32:59.907Z",
       "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1yjl4gudedu3n7hv6fmxtmuk940g2nd7s9wrxd6 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "circle": "0x7B0B8e8d5C90A1E4440C4409417B252C1cC075Fe",
+      "round": 2,
+      "kind": "replayed",
+      "thief": "0x3ec22f634Dcd928c301c575bB1c2710155759469",
+      "tx": "0xf9492822b12a18bc9199930df9dfc062c20a8927eff992db007f4be320740b48",
+      "status": "reverted",
+      "at": "2026-12-01T20:41:52.500Z"
+    },
+    {
+      "circle": "0x7B0B8e8d5C90A1E4440C4409417B252C1cC075Fe",
+      "round": 2,
+      "kind": "fusd-transfer",
+      "thief": "0x87fD8cb347A555DcD620ef38Abd1cd8e7900AD07",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-12-01T20:41:57.541Z",
+      "reason": "failed to broadcast transaction: the EVM authorisation window for qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 does not admit this transaction: the window does not list 0x97143B771D34ddb9130b807b135Ae675A5a963CA as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exhausted"
+    },
+    {
+      "circle": "0x7B0B8e8d5C90A1E4440C4409417B252C1cC075Fe",
+      "round": 2,
+      "kind": "classical-send",
+      "thief": "0x87fD8cb347A555DcD620ef38Abd1cd8e7900AD07",
+      "tx": "",
+      "status": "refused",
+      "at": "2026-12-01T20:41:59.640Z",
+      "reason": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1jveu8754xphegsrcnkcmpgkcdmpxp6gwud7vr4 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
     }
   ],
   "olderFactories": [
