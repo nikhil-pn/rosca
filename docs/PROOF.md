@@ -66,6 +66,7 @@ and no estimate, so it lands on chain and fails there.
 | Circle | Round | What the thief sent | Result |
 | --- | --- | --- | --- |
 | Office kuri #1 | 2 | a valid ML-DSA-87 signature, but from the thief's own key | [reverted](https://rosca.exprmnts.fun/tx/0x703be9e1d1178d89b97bab28c1ae29ce33377ddcfe8b7a5e72b589eae2d0f660) |
+| First keeper circle on factory v5 (`0x7B0B8e8d…`), 1 Dec | 2 | the winner's real signature, replayed for the thief's address, sent from the winner's own account | [reverted](https://rosca.exprmnts.fun/tx/0xf9492822b12a18bc9199930df9dfc062c20a8927eff992db007f4be320740b48) with `BadPqcSignature(winner)`; the same circle's fUSD drain and classical-only send were refused by the chain |
 
 The next circle tries the other attack: the winner's real signature, replayed for the thief's address. The signed payout covers
 the recipient, so that fails as well.

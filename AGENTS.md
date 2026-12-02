@@ -18,11 +18,16 @@ cast receipt 0x68d8f0fbc11f8d18fe5001558b7eebe158c8e9d46db8f6b063087e83b0cadbea 
 # signed with the thief's own ML-DSA-87 key
 cast receipt 0x703be9e1d1178d89b97bab28c1ae29ce33377ddcfe8b7a5e72b589eae2d0f660 status --rpc-url $RPC
 # → false (reverted: the pot did not move)
+
+# the same on factory v5 (1 Dec): the winner's real signature replayed to the thief, sent from the winner's account
+cast receipt 0xf9492822b12a18bc9199930df9dfc062c20a8927eff992db007f4be320740b48 status --rpc-url $RPC
+# → false; re-run it as eth_call at the block before to see the reason: BadPqcSignature(winner)
 ```
 
 The same two transactions, decoded in a browser:
 [payout](https://rosca.exprmnts.fun/tx/0x68d8f0fbc11f8d18fe5001558b7eebe158c8e9d46db8f6b063087e83b0cadbea) ·
-[thief](https://rosca.exprmnts.fun/tx/0x703be9e1d1178d89b97bab28c1ae29ce33377ddcfe8b7a5e72b589eae2d0f660).
+[thief](https://rosca.exprmnts.fun/tx/0x703be9e1d1178d89b97bab28c1ae29ce33377ddcfe8b7a5e72b589eae2d0f660) ·
+[thief on v5](https://rosca.exprmnts.fun/tx/0xf9492822b12a18bc9199930df9dfc062c20a8927eff992db007f4be320740b48).
 
 ## 2. The key the contract checks against
 
@@ -91,6 +96,6 @@ Circles from factories v1 to v4 keep their older call shapes (`bid(discount, dea
   covered by `npm run test:pqc` (5 tests, verification through `vm.ffi`), by [`docs/PQC_VECTORS.md`](docs/PQC_VECTORS.md)
   against the live precompile, and by the real payouts and reverts above. The key registry stays a mock in all tests.
 - **Keys live in the browser** that made them. Fine for test money; not yet for real money.
-- **The keeper's circles are ours.** Its 40 circles and 95 attacks (20 to 29 November 2026) prove the mechanism on chain;
+- **The keeper's circles are ours.** Its circles and 101 attacks (20 November to 2 December 2026, factories v1 to v5) prove the mechanism on chain;
   they are not users.
 - **All code here was written during the fest** by an AI coding agent working for the team; see [`AI_USAGE.md`](AI_USAGE.md).
