@@ -16,9 +16,12 @@ Nobody holds the money. The pot moves only when a majority of members approve an
 [![Foundry: 98 tests + 5 with real ML-DSA-87](https://img.shields.io/badge/Foundry-98%20tests%20%2B%205%20real%20ML--DSA--87-orange)](test/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Demo video:** link coming
-
 </div>
+
+<p align="center">
+<a href="https://youtu.be/3323CePpOmk"><img src="docs/images/video-thumbnail.jpg" width="720" alt="Watch the Rosca demo video (2:41) on YouTube" /></a><br />
+<b><a href="https://youtu.be/3323CePpOmk">Watch the demo (2:41)</a></b>: Hina walks through a real round on the testnet, a thief with a stolen key, and the proof.
+</p>
 
 ![The Rosca site: "The savings circle no one can run away with", next to a live circle read from the testnet](docs/images/hero.jpg)
 

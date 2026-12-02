@@ -28,7 +28,7 @@ addEventListener("resize", fitPhone);
 
 // ---------------------------------------------------------------- "Watch demo": the demo video in a glass window
 // Paste the YouTube link here when it's published (watch?v=…, youtu.be/… or a /shorts/ link all work).
-const VIDEO_URL = "";
+const VIDEO_URL = "https://youtu.be/3323CePpOmk";
 
 function youtubeId(url) {
   const m = String(url).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([\w-]{11})/);
