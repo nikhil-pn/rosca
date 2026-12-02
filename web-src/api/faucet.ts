@@ -11,7 +11,7 @@ import { deriveUnifiedAccount, evmToQor } from "@qorechain/sdk";
 import { broadcastAs, balances, convertCoinMsg, NET } from "../lib/qore.ts";
 
 const REST = "https://api-testnet.qore.host";
-const QOR = 1_200_000n; // 1.2 test QOR, in uqor (a full try uses about 0.8)
+const QOR = 2_500_000n; // 2.5 test QOR, in uqor: a v5 circle costs up to ~1 QOR of gas to open, a full try about 1.6
 const FUSD = 30n * 10n ** BigInt(NET.fusdDecimals); // three $10 shares
 const PER_IP_PER_HOUR = 4;
 const GLOBAL_PER_HOUR = 30;
@@ -95,7 +95,7 @@ export default async function handler(req: Req, res: Res) {
       await new Promise((r) => setTimeout(r, 4000));
       tx = await broadcastAs(REST, faucet, "hybrid", msgs);
     }
-    return res.status(200).json({ tx, qor: "1.2", fusd: "30", cosmos: to });
+    return res.status(200).json({ tx, qor: "2.5", fusd: "30", cosmos: to });
   } catch (e) {
     return res.status(500).json({ error: e instanceof Error ? e.message.slice(0, 300) : "faucet failed" });
   }

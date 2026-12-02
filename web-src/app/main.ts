@@ -456,7 +456,7 @@ function setupFlow() {
         renderShell();
       } else p.step("Your keys are on this device").done();
       if ((await A.qorBalance(acc!.evm as Address)) === 0n) {
-        await withStep(p, "Getting free test money", () => A.faucet(acc!), () => "1.2 QOR + $30");
+        await withStep(p, "Getting free test money", () => A.faucet(acc!), () => "2.5 QOR + $30");
         await new Promise((r) => setTimeout(r, 1500));
       } else p.step("Test money is in your wallet").done();
       if (!(await A.pqcRegistered(acc!))) {
