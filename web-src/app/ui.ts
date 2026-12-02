@@ -132,7 +132,7 @@ export function friendly(e: unknown): string {
     [/BadPqcSignature/, "The post-quantum signature did not match. The chain refused it."],
     [/PqcUnavailable|PqcMalfunction/, "The chain's post-quantum check is not answering correctly, so nothing moved. If it stays down, members can dissolve the circle and take their money back."],
     [/AmountNotReceived/, "The token delivered less than the share, so the payment was refused."],
-    [/Too many wallets/, "Too many new wallets from your network this hour. Try again later."],
+    [/Too many (new )?wallets/, "Too many new wallets from your network this hour. Try again later."],
     [/faucet is empty/, "Rosca's test-money faucet is empty right now. Please try again later."],
     [/Failed to fetch|NetworkError|network/i, "Couldn't reach the QoreChain testnet. Check your connection and try again."],
   ];
