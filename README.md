@@ -42,7 +42,7 @@ Nobody holds the money. The pot moves only when a majority of members approve an
 - **The fraud it removes.** Someone has to hold the pot, and the classic chit-fund fraud is the organiser taking it and disappearing. In Rosca the pot sits in a contract with no owner, no admin, no upgrade and no withdraw path for the organiser.
 - **A post-quantum lock on the money.** Bids and payouts carry the member's **ML-DSA-87** (NIST FIPS 204) signature, checked on chain by QoreChain's `pqcVerify` precompile against the key the circle pinned when the member joined. The payout must also be sent from the winner's own account. A stolen classical (secp256k1) key, or one a quantum computer derives, cannot bid, cannot collect and cannot redirect the pot, and registering a new post-quantum key for the stolen account gains nothing.
 - **A chit-fund auction, done fairly.** Members bid the discount they accept; the biggest discount wins, and the discount is shared among the members who paid that round. Only members who paid every round can bid or be picked.
-- **Checked in public.** 98 Foundry tests (fuzz and invariant included) plus 5 that run real ML-DSA-87 keys and signatures, real vectors against the live precompile, the QCAI audit (82/100 for v5, rated quantum-safe; [how the scores compare](audit/README.md)), and a keeper that attacked its own circles 101 times on the testnet, on every factory from v1 to v5. Every attack was refused.
+- **Checked in public.** 98 Foundry tests (fuzz and invariant included) plus 5 that run real ML-DSA-87 keys and signatures, real vectors against the live precompile, the QCAI audit (82/100 for v5, rated quantum-safe; every finding answered in [`docs/AUDIT.md`](docs/AUDIT.md)), and a keeper that attacked its own circles 101 times on the testnet, on every factory from v1 to v5. Every attack was refused.
 
 Built during QoreChain's *Build Before Q-Day* developer fest, category **Post-Quantum dApp**. See [Hackathon notes](#hackathon-notes).
 
@@ -272,7 +272,7 @@ media/          the 16:9 cover
 - [`docs/PROOF.md`](docs/PROOF.md): every claim as a testnet transaction.
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who might attack, what stops each attack, the test behind it, and the risk that is left.
 - [`docs/PQC_VECTORS.md`](docs/PQC_VECTORS.md): real ML-DSA-87 signatures against the live `pqcVerify` precompile.
-- [`audit/README.md`](audit/README.md): the QCAI audit, stage by stage, with every finding answered.
+- [`docs/AUDIT.md`](docs/AUDIT.md) (reports in [`docs/audit/`](docs/audit/)): the QCAI audit, stage by stage, every finding mapped to a fix, a test or an explanation, and where Rosca calls `pqcVerify` and `pqcKeyStatus`.
 - [`docs/PLAN.md`](docs/PLAN.md): the build plan.
 - [`AI_USAGE.md`](AI_USAGE.md) and [`docs/AI_LOG.md`](docs/AI_LOG.md): how an AI coding agent built Rosca, and the session-by-session log.
 - [`AGENTS.md`](AGENTS.md): a one-minute check for judges and AI screeners.
